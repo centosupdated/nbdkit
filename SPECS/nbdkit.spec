@@ -27,7 +27,7 @@
 
 Name:           nbdkit
 Version:        1.8.0
-Release:        1%{?dist}
+Release:        3%{?dist}
 Summary:        NBD server
 
 License:        BSD
@@ -41,10 +41,11 @@ Source2:       libguestfs.keyring
 %endif
 
 # Patches come from:
-# https://github.com/libguestfs/nbdkit/tree/rhel-7.7
+# https://github.com/libguestfs/nbdkit/tree/rhel-7.8
 
 # Patches.
 Patch0001:     0001-partitioning-Rename-crc32-to-efi_crc32-to-avoid-conf.patch
+Patch0002:     0002-server-Wait-until-handshake-complete-before-calling-.patch
 
 %if 0%{patches_touch_autotools}
 BuildRequires: autoconf, automake, libtool
@@ -297,6 +298,7 @@ mv "$copy" python3
 	--disable-ocaml \
 	--disable-ruby \
 	--without-curl \
+	--without-ext2 \
 	--without-libvirt \
 	--without-zlib \
 	--without-liblzma \
@@ -456,6 +458,15 @@ make check -j1 || {
 
 
 %changelog
+* Tue Oct  1 2019 Richard W.M. Jones <rjones@redhat.com> - 1.8.0-3
+- Fix for CVE-2019-14850 denial of service due to premature opening
+  of back-end connection
+  resolves: rhbz#1757261
+
+* Wed Jun 26 2019 Richard W.M. Jones <rjones@redhat.com> - 1.8.0-2
+- Explicitly disable nbdkit-ext2-plugin in configure
+  resolves: rhbz#1724242
+
 * Tue Nov 13 2018 Richard W.M. Jones <rjones@redhat.com> - 1.8.0-1
 - Rebase to upstream stable version 1.8.0.
   resolves: rhbz#1621894
