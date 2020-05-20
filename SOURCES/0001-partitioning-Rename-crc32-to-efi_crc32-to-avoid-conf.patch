@@ -1,7 +1,7 @@
 From 8538ef6a2caabe2b261903859754af32e4239346 Mon Sep 17 00:00:00 2001
 From: "Richard W.M. Jones" <rjones@redhat.com>
 Date: Tue, 13 Nov 2018 10:54:06 +0000
-Subject: [PATCH] partitioning: Rename crc32 to efi_crc32 to avoid conflict
+Subject: [PATCH 1/2] partitioning: Rename crc32 to efi_crc32 to avoid conflict
  with zlib.
 
 zlib exports a symbol called crc32, which is also the name of our
