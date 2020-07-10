@@ -1,7 +1,8 @@
 From e5d2d44fff9214725506cbc84e7b3c035ec0eae9 Mon Sep 17 00:00:00 2001
 From: "Richard W.M. Jones" <rjones@redhat.com>
 Date: Thu, 12 Dec 2019 11:06:36 +0000
-Subject: [PATCH] server: Allow -D debug flags to contain dots for namespacing.
+Subject: [PATCH 02/19] server: Allow -D debug flags to contain dots for
+ namespacing.
 
 This is just a convenience.  Either of:
 
@@ -17,7 +18,7 @@ correspond to the same plugin variable "myplugin_debug_foo_bar".
  2 files changed, 17 insertions(+), 1 deletion(-)
 
 diff --git a/docs/nbdkit-plugin.pod b/docs/nbdkit-plugin.pod
-index b69cb82..879ddf0 100644
+index b69cb825..879ddf09 100644
 --- a/docs/nbdkit-plugin.pod
 +++ b/docs/nbdkit-plugin.pod
 @@ -1298,6 +1298,14 @@ You should only use this feature for debug settings.  For general
@@ -36,7 +37,7 @@ index b69cb82..879ddf0 100644
  
  The plugin is a C<*.so> file and possibly a manual page.  You can of
 diff --git a/server/debug-flags.c b/server/debug-flags.c
-index 9344d85..5e06f5e 100644
+index 9344d85c..5e06f5ed 100644
 --- a/server/debug-flags.c
 +++ b/server/debug-flags.c
 @@ -56,12 +56,20 @@ static char *

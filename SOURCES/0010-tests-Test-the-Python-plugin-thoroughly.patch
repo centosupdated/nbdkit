@@ -1,7 +1,7 @@
 From 7cb79aef2a12f29f1286caf3858001e47214f871 Mon Sep 17 00:00:00 2001
 From: "Richard W.M. Jones" <rjones@redhat.com>
 Date: Thu, 21 Nov 2019 20:54:41 +0000
-Subject: [PATCH] tests: Test the Python plugin thoroughly.
+Subject: [PATCH 10/19] tests: Test the Python plugin thoroughly.
 
 This tests the Python plugin thoroughly by issuing client commands
 through libnbd and checking we get the expected results.
@@ -23,7 +23,7 @@ through libnbd and checking we get the expected results.
  create mode 100755 tests/test_python.py
 
 diff --git a/.gitignore b/.gitignore
-index b25ac7f..e25bd99 100644
+index b25ac7fe..e25bd99b 100644
 --- a/.gitignore
 +++ b/.gitignore
 @@ -71,6 +71,7 @@ Makefile.in
@@ -35,7 +35,7 @@ index b25ac7f..e25bd99 100644
  /tests/disk.gz
  /tests/disk.xz
 diff --git a/README b/README
-index 40f4cd3..05f1e06 100644
+index 40f4cd37..05f1e060 100644
 --- a/README
 +++ b/README
 @@ -130,6 +130,8 @@ For the Python plugin:
@@ -48,7 +48,7 @@ index 40f4cd3..05f1e06 100644
  
   - OCaml >= 4.02.2
 diff --git a/tests/Makefile.am b/tests/Makefile.am
-index d225cc6..09103fb 100644
+index d225cc63..09103fbb 100644
 --- a/tests/Makefile.am
 +++ b/tests/Makefile.am
 @@ -67,6 +67,7 @@ EXTRA_PROGRAMS =
@@ -91,7 +91,7 @@ index d225cc6..09103fb 100644
  endif HAVE_PYTHON
  
 diff --git a/tests/test-lang-plugins.c b/tests/test-lang-plugins.c
-index ffb1918..93f9938 100644
+index ffb19180..93f99381 100644
 --- a/tests/test-lang-plugins.c
 +++ b/tests/test-lang-plugins.c
 @@ -56,8 +56,7 @@ main (int argc, char *argv[])
@@ -106,7 +106,7 @@ index ffb1918..93f9938 100644
      exit (77);                  /* Tells automake to skip the test. */
 diff --git a/tests/test-python-plugin.py b/tests/test-python-plugin.py
 new file mode 100644
-index 0000000..8e90bc2
+index 00000000..8e90bc23
 --- /dev/null
 +++ b/tests/test-python-plugin.py
 @@ -0,0 +1,133 @@
@@ -245,7 +245,7 @@ index 0000000..8e90bc2
 +    # do nothing
 diff --git a/tests/test-python.sh b/tests/test-python.sh
 new file mode 100755
-index 0000000..50324d0
+index 00000000..50324d0f
 --- /dev/null
 +++ b/tests/test-python.sh
 @@ -0,0 +1,49 @@
@@ -300,7 +300,7 @@ index 0000000..50324d0
 +$PYTHON -m unittest test_python
 diff --git a/tests/test.py b/tests/test.py
 deleted file mode 100644
-index 4db5662..0000000
+index 4db56623..00000000
 --- a/tests/test.py
 +++ /dev/null
 @@ -1,60 +0,0 @@
@@ -366,7 +366,7 @@ index 4db5662..0000000
 -    disk[offset:offset+count] = bytearray(count)
 diff --git a/tests/test_python.py b/tests/test_python.py
 new file mode 100755
-index 0000000..6b9f297
+index 00000000..6b9f2979
 --- /dev/null
 +++ b/tests/test_python.py
 @@ -0,0 +1,222 @@

@@ -1,7 +1,8 @@
 From d7836fb0a7131c725e3c02be7e48e99c671637c3 Mon Sep 17 00:00:00 2001
 From: "Richard W.M. Jones" <rjones@redhat.com>
 Date: Thu, 12 Dec 2019 08:57:15 +0000
-Subject: [PATCH] server: Allow -D nbdkit.* debug flags for the core server.
+Subject: [PATCH 01/19] server: Allow -D nbdkit.* debug flags for the core
+ server.
 
 These work like plugin/filter debug flags, but apply to the internals
 of the server.
@@ -15,7 +16,7 @@ of the server.
  4 files changed, 13 insertions(+), 1 deletion(-)
 
 diff --git a/docs/nbdkit.pod b/docs/nbdkit.pod
-index a2e72b1..346d833 100644
+index a2e72b13..346d8332 100644
 --- a/docs/nbdkit.pod
 +++ b/docs/nbdkit.pod
 @@ -177,6 +177,13 @@ Display brief command line usage information and exit.
@@ -33,7 +34,7 @@ index a2e72b1..346d833 100644
  
  Dump out the compile-time configuration values and exit.
 diff --git a/docs/synopsis.txt b/docs/synopsis.txt
-index 3c23937..c367542 100644
+index 3c239373..c3675422 100644
 --- a/docs/synopsis.txt
 +++ b/docs/synopsis.txt
 @@ -1,4 +1,4 @@
@@ -43,7 +44,7 @@ index 3c23937..c367542 100644
         [--filter FILTER ...] [-f|--foreground]
         [-g|--group GROUP] [-i|--ipaddr IPADDR]
 diff --git a/server/main.c b/server/main.c
-index d39941b..11ba1e6 100644
+index d39941b1..11ba1e6d 100644
 --- a/server/main.c
 +++ b/server/main.c
 @@ -563,6 +563,9 @@ main (int argc, char *argv[])
@@ -57,7 +58,7 @@ index d39941b..11ba1e6 100644
    free_debug_flags ();
  
 diff --git a/server/nbdkit.syms b/server/nbdkit.syms
-index 390972e..96c22c0 100644
+index 390972e2..96c22c07 100644
 --- a/server/nbdkit.syms
 +++ b/server/nbdkit.syms
 @@ -67,6 +67,8 @@

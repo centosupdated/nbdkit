@@ -1,7 +1,7 @@
 From 2a85ce81ad95eb2f9b2f29666480b814ea0f80d9 Mon Sep 17 00:00:00 2001
 From: "Richard W.M. Jones" <rjones@redhat.com>
 Date: Thu, 21 Nov 2019 16:46:11 +0000
-Subject: [PATCH] python: Implement can_multi_conn.
+Subject: [PATCH 08/19] python: Implement can_multi_conn.
 
 (cherry picked from commit 21dd7bf49d3238c7e75918d4bf324b617f458d83)
 ---
@@ -10,7 +10,7 @@ Subject: [PATCH] python: Implement can_multi_conn.
  2 files changed, 14 insertions(+), 1 deletion(-)
 
 diff --git a/plugins/python/nbdkit-python-plugin.pod b/plugins/python/nbdkit-python-plugin.pod
-index 1f1c30f..b92bb56 100644
+index 1f1c30f6..b92bb56a 100644
 --- a/plugins/python/nbdkit-python-plugin.pod
 +++ b/plugins/python/nbdkit-python-plugin.pod
 @@ -187,6 +187,13 @@ contents will be garbage collected.
@@ -36,7 +36,7 @@ index 1f1c30f..b92bb56 100644
  
  These are not yet supported.
 diff --git a/plugins/python/python.c b/plugins/python/python.c
-index 38fc119..b186b99 100644
+index 38fc1193..b186b991 100644
 --- a/plugins/python/python.c
 +++ b/plugins/python/python.c
 @@ -779,6 +779,12 @@ py_is_rotational (void *handle)

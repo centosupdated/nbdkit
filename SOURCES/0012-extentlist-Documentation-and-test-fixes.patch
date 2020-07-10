@@ -1,7 +1,7 @@
 From 2a3e909e9e1ccb608bde75b76524acd753b33889 Mon Sep 17 00:00:00 2001
 From: "Richard W.M. Jones" <rjones@redhat.com>
 Date: Sat, 25 Jan 2020 11:38:14 +0000
-Subject: [PATCH] extentlist: Documentation and test fixes.
+Subject: [PATCH 12/19] extentlist: Documentation and test fixes.
 
 Updates commit 3e770b6d6620a62546849a2863638041c0b00640.
 
@@ -15,7 +15,7 @@ Updates commit 3e770b6d6620a62546849a2863638041c0b00640.
  5 files changed, 26 insertions(+), 11 deletions(-)
 
 diff --git a/TODO b/TODO
-index 2a3e89d..e1ac71c 100644
+index 2a3e89dc..e1ac71cd 100644
 --- a/TODO
 +++ b/TODO
 @@ -187,10 +187,6 @@ Suggestions for filters
@@ -45,7 +45,7 @@ index 2a3e89d..e1ac71c 100644
  --------------------
  
 diff --git a/filters/extentlist/nbdkit-extentlist-filter.pod b/filters/extentlist/nbdkit-extentlist-filter.pod
-index adfb4ad..5d1a38a 100644
+index adfb4ad8..5d1a38ae 100644
 --- a/filters/extentlist/nbdkit-extentlist-filter.pod
 +++ b/filters/extentlist/nbdkit-extentlist-filter.pod
 @@ -4,7 +4,7 @@ nbdkit-extentlist-filter - place extent list over a plugin
@@ -84,7 +84,7 @@ index adfb4ad..5d1a38a 100644
  =head1 FILE FORMAT
  
 diff --git a/plugins/curl/nbdkit-curl-plugin.pod b/plugins/curl/nbdkit-curl-plugin.pod
-index 827e0bd..d3c8524 100644
+index 827e0bd1..d3c85248 100644
 --- a/plugins/curl/nbdkit-curl-plugin.pod
 +++ b/plugins/curl/nbdkit-curl-plugin.pod
 @@ -182,6 +182,7 @@ L<libcurl(3)>,
@@ -96,7 +96,7 @@ index 827e0bd..d3c8524 100644
  L<nbdkit-retry-filter(1)>,
  L<nbdkit-ssh-plugin(1)>,
 diff --git a/plugins/ssh/nbdkit-ssh-plugin.pod b/plugins/ssh/nbdkit-ssh-plugin.pod
-index 0a0421d..3fc3146 100644
+index 0a0421d5..3fc3146a 100644
 --- a/plugins/ssh/nbdkit-ssh-plugin.pod
 +++ b/plugins/ssh/nbdkit-ssh-plugin.pod
 @@ -316,6 +316,7 @@ C<nbdkit-ssh-plugin> first appeared in nbdkit 1.12.
@@ -108,7 +108,7 @@ index 0a0421d..3fc3146 100644
  L<nbdkit-retry-filter(1)>,
  L<nbdkit-plugin(3)>,
 diff --git a/tests/test-extentlist.sh b/tests/test-extentlist.sh
-index 7d05de4..73ce3ca 100755
+index 7d05de4f..73ce3ca6 100755
 --- a/tests/test-extentlist.sh
 +++ b/tests/test-extentlist.sh
 @@ -50,7 +50,7 @@ cleanup_fn rm $files

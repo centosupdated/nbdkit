@@ -1,7 +1,7 @@
 From 17721b316dd66b0a1ed792eeccd2489fb97828df Mon Sep 17 00:00:00 2001
 From: "Richard W.M. Jones" <rjones@redhat.com>
 Date: Thu, 21 Nov 2019 16:42:59 +0000
-Subject: [PATCH] python: Implement can_zero, can_fast_zero.
+Subject: [PATCH 07/19] python: Implement can_zero, can_fast_zero.
 
 (cherry picked from commit 039f600d2ad7a9ff04523a165eb2fe41b9c87c01)
 ---
@@ -10,7 +10,7 @@ Subject: [PATCH] python: Implement can_zero, can_fast_zero.
  2 files changed, 28 insertions(+), 2 deletions(-)
 
 diff --git a/plugins/python/nbdkit-python-plugin.pod b/plugins/python/nbdkit-python-plugin.pod
-index 0ea8dee..1f1c30f 100644
+index 0ea8deef..1f1c30f6 100644
 --- a/plugins/python/nbdkit-python-plugin.pod
 +++ b/plugins/python/nbdkit-python-plugin.pod
 @@ -208,6 +208,20 @@ contents will be garbage collected.
@@ -44,7 +44,7 @@ index 0ea8dee..1f1c30f 100644
  C<can_multi_conn>,
  C<extents>.
 diff --git a/plugins/python/python.c b/plugins/python/python.c
-index c5cf38e..38fc119 100644
+index c5cf38e5..38fc1193 100644
 --- a/plugins/python/python.c
 +++ b/plugins/python/python.c
 @@ -797,6 +797,18 @@ py_can_trim (void *handle)

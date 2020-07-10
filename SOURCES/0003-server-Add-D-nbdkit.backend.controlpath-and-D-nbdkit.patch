@@ -1,7 +1,7 @@
 From 83c72d9bf9d6a9ccf6939b4ebd0028b62673a78a Mon Sep 17 00:00:00 2001
 From: "Richard W.M. Jones" <rjones@redhat.com>
 Date: Thu, 12 Dec 2019 10:57:52 +0000
-Subject: [PATCH] server: Add -D nbdkit.backend.controlpath and -D
+Subject: [PATCH 03/19] server: Add -D nbdkit.backend.controlpath and -D
  nbdkit.backend.datapath.
 
 These can be used to suppress verbose debugging messages from the
@@ -20,7 +20,7 @@ Remove use of nofilter from the test.
  create mode 100755 tests/test-nbdkit-backend-debug.sh
 
 diff --git a/docs/nbdkit.pod b/docs/nbdkit.pod
-index 346d833..38e6bfc 100644
+index 346d8332..38e6bfca 100644
 --- a/docs/nbdkit.pod
 +++ b/docs/nbdkit.pod
 @@ -182,7 +182,7 @@ value C<N>.  See L<nbdkit-plugin(3)/Debug Flags>.
@@ -73,7 +73,7 @@ index 346d833..38e6bfc 100644
  
  nbdkit responds to the following signals:
 diff --git a/server/backend.c b/server/backend.c
-index b9fe2a2..208c07b 100644
+index b9fe2a21..208c07b1 100644
 --- a/server/backend.c
 +++ b/server/backend.c
 @@ -46,6 +46,22 @@
@@ -349,7 +349,7 @@ index b9fe2a2..208c07b 100644
    if (h->can_cache == NBDKIT_CACHE_EMULATE) {
      static char buf[MAX_REQUEST_SIZE]; /* data sink, never read */
 diff --git a/tests/Makefile.am b/tests/Makefile.am
-index 0134197..d225cc6 100644
+index 01341973..d225cc63 100644
 --- a/tests/Makefile.am
 +++ b/tests/Makefile.am
 @@ -135,6 +135,7 @@ EXTRA_DIST = \
@@ -372,7 +372,7 @@ index 0134197..d225cc6 100644
  
 diff --git a/tests/test-nbdkit-backend-debug.sh b/tests/test-nbdkit-backend-debug.sh
 new file mode 100755
-index 0000000..69a69a7
+index 00000000..69a69a7c
 --- /dev/null
 +++ b/tests/test-nbdkit-backend-debug.sh
 @@ -0,0 +1,70 @@

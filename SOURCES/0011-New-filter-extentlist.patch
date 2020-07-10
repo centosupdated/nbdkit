@@ -1,7 +1,7 @@
 From e744dcb38cc52cbe64977efcdd4bc60e802d1b17 Mon Sep 17 00:00:00 2001
 From: "Richard W.M. Jones" <rjones@redhat.com>
 Date: Thu, 23 Jan 2020 19:52:00 +0000
-Subject: [PATCH] New filter: extentlist.
+Subject: [PATCH 11/19] New filter: extentlist.
 
 Allows a list of extents to be placed on top of an existing plugin.
 
@@ -23,7 +23,7 @@ Allows a list of extents to be placed on top of an existing plugin.
  create mode 100755 tests/test-extentlist.sh
 
 diff --git a/TODO b/TODO
-index d2aca44..2a3e89d 100644
+index d2aca440..2a3e89dc 100644
 --- a/TODO
 +++ b/TODO
 @@ -187,6 +187,10 @@ Suggestions for filters
@@ -38,7 +38,7 @@ index d2aca44..2a3e89d 100644
  
  * allow other kinds of traffic shaping such as VBR
 diff --git a/configure.ac b/configure.ac
-index fde498b..41e68de 100644
+index fde498b8..41e68de3 100644
 --- a/configure.ac
 +++ b/configure.ac
 @@ -896,6 +896,7 @@ filters="\
@@ -58,7 +58,7 @@ index fde498b..41e68de 100644
                   filters/log/Makefile
                   filters/nocache/Makefile
 diff --git a/filters/cacheextents/nbdkit-cacheextents-filter.pod b/filters/cacheextents/nbdkit-cacheextents-filter.pod
-index fdd2285..bb2514a 100644
+index fdd2285a..bb2514a4 100644
 --- a/filters/cacheextents/nbdkit-cacheextents-filter.pod
 +++ b/filters/cacheextents/nbdkit-cacheextents-filter.pod
 @@ -52,6 +52,7 @@ C<nbdkit-cacheextents-filter> first appeared in nbdkit 1.14.
@@ -71,7 +71,7 @@ index fdd2285..bb2514a 100644
  L<nbdkit-filter(3)>,
 diff --git a/filters/extentlist/Makefile.am b/filters/extentlist/Makefile.am
 new file mode 100644
-index 0000000..88a9afe
+index 00000000..88a9afe1
 --- /dev/null
 +++ b/filters/extentlist/Makefile.am
 @@ -0,0 +1,67 @@
@@ -144,7 +144,7 @@ index 0000000..88a9afe
 +endif HAVE_POD
 diff --git a/filters/extentlist/extentlist.c b/filters/extentlist/extentlist.c
 new file mode 100644
-index 0000000..5f4990b
+index 00000000..5f4990b3
 --- /dev/null
 +++ b/filters/extentlist/extentlist.c
 @@ -0,0 +1,326 @@
@@ -476,7 +476,7 @@ index 0000000..5f4990b
 +NBDKIT_REGISTER_FILTER(filter)
 diff --git a/filters/extentlist/nbdkit-extentlist-filter.pod b/filters/extentlist/nbdkit-extentlist-filter.pod
 new file mode 100644
-index 0000000..adfb4ad
+index 00000000..adfb4ad8
 --- /dev/null
 +++ b/filters/extentlist/nbdkit-extentlist-filter.pod
 @@ -0,0 +1,90 @@
@@ -571,7 +571,7 @@ index 0000000..adfb4ad
 +
 +Copyright (C) 2020 Red Hat Inc.
 diff --git a/filters/noextents/nbdkit-noextents-filter.pod b/filters/noextents/nbdkit-noextents-filter.pod
-index 991ecfe..0260a5c 100644
+index 991ecfe8..0260a5cf 100644
 --- a/filters/noextents/nbdkit-noextents-filter.pod
 +++ b/filters/noextents/nbdkit-noextents-filter.pod
 @@ -47,6 +47,7 @@ C<nbdkit-noextents-filter> first appeared in nbdkit 1.14.
@@ -583,7 +583,7 @@ index 991ecfe..0260a5c 100644
  L<nbdkit-nocache-filter(1)>,
  L<nbdkit-noparallel-filter(1)>,
 diff --git a/tests/Makefile.am b/tests/Makefile.am
-index 09103fb..b99952f 100644
+index 09103fbb..b99952f4 100644
 --- a/tests/Makefile.am
 +++ b/tests/Makefile.am
 @@ -110,6 +110,7 @@ EXTRA_DIST = \
@@ -606,7 +606,7 @@ index 09103fb..b99952f 100644
  
 diff --git a/tests/test-extentlist.sh b/tests/test-extentlist.sh
 new file mode 100755
-index 0000000..7d05de4
+index 00000000..7d05de4f
 --- /dev/null
 +++ b/tests/test-extentlist.sh
 @@ -0,0 +1,175 @@

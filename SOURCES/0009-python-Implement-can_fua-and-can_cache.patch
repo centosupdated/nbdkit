@@ -1,7 +1,7 @@
 From 38124a137974e1433d68732640ca7f88664557da Mon Sep 17 00:00:00 2001
 From: "Richard W.M. Jones" <rjones@redhat.com>
 Date: Fri, 22 Nov 2019 19:25:53 +0000
-Subject: [PATCH] python: Implement can_fua and can_cache.
+Subject: [PATCH 09/19] python: Implement can_fua and can_cache.
 
 (cherry picked from commit 97c46f885edec5a61a96ac86eccb9d8c874c602e)
 ---
@@ -10,7 +10,7 @@ Subject: [PATCH] python: Implement can_fua and can_cache.
  2 files changed, 74 insertions(+), 2 deletions(-)
 
 diff --git a/plugins/python/nbdkit-python-plugin.pod b/plugins/python/nbdkit-python-plugin.pod
-index b92bb56..4065ec7 100644
+index b92bb56a..4065ec75 100644
 --- a/plugins/python/nbdkit-python-plugin.pod
 +++ b/plugins/python/nbdkit-python-plugin.pod
 @@ -229,6 +229,22 @@ contents will be garbage collected.
@@ -46,7 +46,7 @@ index b92bb56..4065ec7 100644
  C<extents>.
  
 diff --git a/plugins/python/python.c b/plugins/python/python.c
-index b186b99..5e2e526 100644
+index b186b991..5e2e5269 100644
 --- a/plugins/python/python.c
 +++ b/plugins/python/python.c
 @@ -815,6 +815,62 @@ py_can_fast_zero (void *handle)

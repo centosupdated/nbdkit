@@ -27,7 +27,7 @@
 
 Name:           nbdkit
 Version:        1.16.2
-Release:        2%{?dist}
+Release:        4%{?dist}
 Summary:        NBD server
 
 License:        BSD
@@ -56,6 +56,13 @@ Patch0009:     0009-python-Implement-can_fua-and-can_cache.patch
 Patch0010:     0010-tests-Test-the-Python-plugin-thoroughly.patch
 Patch0011:     0011-New-filter-extentlist.patch
 Patch0012:     0012-extentlist-Documentation-and-test-fixes.patch
+Patch0013:     0013-vddk-Update-for-VDDK-7.0-RHBZ-1831969.patch
+Patch0014:     0014-common-include-Add-ASCII-only-ctype-header-and-ascii.patch
+Patch0015:     0015-curl-Remove-some-useless-debug-messages.patch
+Patch0016:     0016-curl-Fix-D-curl.verbose-1-option.patch
+Patch0017:     0017-curl-Case-insensitive-check-for-accept-ranges-RHBZ-1.patch
+Patch0018:     0018-sh-Don-t-need-to-cast-parameter-of-ascii_is-to-unsig.patch
+Patch0019:     0019-common-include-Add-locale-safe-ascii_strcasecmp-and-.patch
 
 %if 0%{patches_touch_autotools}
 BuildRequires: autoconf, automake, libtool
@@ -682,6 +689,10 @@ make %{?_smp_mflags} check || {
 
 
 %changelog
+* Thu Jun 04 2020 Danilo C. L. de Paula <ddepaula@redhat.com> - 1.16.2
+- Resolves: bz#1810193
+  (Upgrade components in virt:rhel module:stream for RHEL-8.3 release)
+
 * Mon Apr 27 2020 Danilo C. L. de Paula <ddepaula@redhat.com> - 1.16.2
 - Resolves: bz#1810193
   (Upgrade components in virt:rhel module:stream for RHEL-8.3 release)

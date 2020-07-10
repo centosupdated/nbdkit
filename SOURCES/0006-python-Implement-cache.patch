@@ -1,7 +1,7 @@
 From c5b1fac4c67078f0164bd23eab6d4d2b8c9830b0 Mon Sep 17 00:00:00 2001
 From: "Richard W.M. Jones" <rjones@redhat.com>
 Date: Thu, 21 Nov 2019 16:42:02 +0000
-Subject: [PATCH] python: Implement cache.
+Subject: [PATCH 06/19] python: Implement cache.
 
 However this does not implement can_cache, since that is not a simple
 boolean.
@@ -13,7 +13,7 @@ boolean.
  2 files changed, 44 insertions(+), 1 deletion(-)
 
 diff --git a/plugins/python/nbdkit-python-plugin.pod b/plugins/python/nbdkit-python-plugin.pod
-index 4923d9d..0ea8dee 100644
+index 4923d9da..0ea8deef 100644
 --- a/plugins/python/nbdkit-python-plugin.pod
 +++ b/plugins/python/nbdkit-python-plugin.pod
 @@ -289,6 +289,19 @@ because there is nothing to optimize if
@@ -45,7 +45,7 @@ index 4923d9d..0ea8dee 100644
  
  These are not yet supported.
 diff --git a/plugins/python/python.c b/plugins/python/python.c
-index 0f28595..c5cf38e 100644
+index 0f28595f..c5cf38e5 100644
 --- a/plugins/python/python.c
 +++ b/plugins/python/python.c
 @@ -714,6 +714,36 @@ py_zero (void *handle, uint32_t count, uint64_t offset, uint32_t flags)

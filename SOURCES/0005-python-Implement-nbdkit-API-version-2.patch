@@ -1,7 +1,7 @@
 From 49ef7e7d7c3602cc8e53d2052fce9d3a12840ea2 Mon Sep 17 00:00:00 2001
 From: "Richard W.M. Jones" <rjones@redhat.com>
 Date: Thu, 21 Nov 2019 15:44:39 +0000
-Subject: [PATCH] python: Implement nbdkit API version 2.
+Subject: [PATCH 05/19] python: Implement nbdkit API version 2.
 
 To avoid breaking existing plugins, Python plugins wishing to use
 version 2 of the API must opt in by declaring:
@@ -30,7 +30,7 @@ https://www.redhat.com/archives/libguestfs/2019-November/thread.html#00220
  6 files changed, 190 insertions(+), 75 deletions(-)
 
 diff --git a/plugins/python/example.py b/plugins/python/example.py
-index 60f9d7f..c04b7e2 100644
+index 60f9d7f0..c04b7e29 100644
 --- a/plugins/python/example.py
 +++ b/plugins/python/example.py
 @@ -34,6 +34,12 @@ import errno
@@ -76,7 +76,7 @@ index 60f9d7f..c04b7e2 100644
      else:
          nbdkit.set_error(errno.EOPNOTSUPP)
 diff --git a/plugins/python/nbdkit-python-plugin.pod b/plugins/python/nbdkit-python-plugin.pod
-index 3680fd6..4923d9d 100644
+index 3680fd65..4923d9da 100644
 --- a/plugins/python/nbdkit-python-plugin.pod
 +++ b/plugins/python/nbdkit-python-plugin.pod
 @@ -33,11 +33,12 @@ To write a Python nbdkit plugin, you create a Python file which
@@ -216,7 +216,7 @@ index 3680fd6..4923d9d 100644
  =back
  
 diff --git a/plugins/python/python.c b/plugins/python/python.c
-index 47da083..0f28595 100644
+index 47da0838..0f28595f 100644
 --- a/plugins/python/python.c
 +++ b/plugins/python/python.c
 @@ -46,6 +46,8 @@
@@ -475,7 +475,7 @@ index 47da083..0f28595 100644
      if (last_error == EOPNOTSUPP || last_error == ENOTSUP) {
        /* When user requests this particular error, we want to
 diff --git a/tests/python-exception.py b/tests/python-exception.py
-index d0c79bb..ee4a3f3 100644
+index d0c79bb0..ee4a3f3a 100644
 --- a/tests/python-exception.py
 +++ b/tests/python-exception.py
 @@ -62,5 +62,5 @@ def get_size(h):
@@ -487,7 +487,7 @@ index d0c79bb..ee4a3f3 100644
 +def pread(h, buf, offset):
 +    buf[:] = bytearray(len(buf))
 diff --git a/tests/shebang.py b/tests/shebang.py
-index 6f33623..0634589 100755
+index 6f336230..0634589a 100755
 --- a/tests/shebang.py
 +++ b/tests/shebang.py
 @@ -13,6 +13,7 @@ def get_size(h):
@@ -501,7 +501,7 @@ index 6f33623..0634589 100755
 +    end = offset + len(buf)
 +    buf[:] = disk[offset:end]
 diff --git a/tests/test.py b/tests/test.py
-index 9a2e947..4db5662 100644
+index 9a2e947d..4db56623 100644
 --- a/tests/test.py
 +++ b/tests/test.py
 @@ -3,6 +3,9 @@ import nbdkit

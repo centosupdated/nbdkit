@@ -1,7 +1,7 @@
 From b646050b8da51c39cf21f95fa847c12784a1169c Mon Sep 17 00:00:00 2001
 From: "Richard W.M. Jones" <rjones@redhat.com>
 Date: Thu, 21 Nov 2019 15:02:44 +0000
-Subject: [PATCH] python: Add various constants to the API.
+Subject: [PATCH 04/19] python: Add various constants to the API.
 
 These are accessible from the plugin by:
 
@@ -20,7 +20,7 @@ have the complete set available for future use.
  1 file changed, 30 insertions(+)
 
 diff --git a/plugins/python/python.c b/plugins/python/python.c
-index 7052aac..47da083 100644
+index 7052aac0..47da0838 100644
 --- a/plugins/python/python.c
 +++ b/plugins/python/python.c
 @@ -231,6 +231,36 @@ create_nbdkit_module (void)
