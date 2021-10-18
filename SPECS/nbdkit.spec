@@ -4,6 +4,12 @@
 %global have_libguestfs 1
 %endif
 
+# We can only compile the OCaml plugin on platforms which have native
+# OCaml support (not bytecode).
+%ifarch %{ocaml_native_compiler}
+%global have_ocaml 1
+%endif
+
 # Architectures where the complete test suite must pass.
 #
 # On all other architectures, a simpler test suite must pass.  This
@@ -11,27 +17,39 @@
 # often broken on non-x86_64 arches.
 %global complete_test_arches x86_64
 
-# Disable libvirt on riscv64 for now.
-%ifnarch riscv64
-%global have_libvirt 1
+# If the test suite is broken on a particular architecture, document
+# it as a bug and add it to this list.
+%global broken_test_arches NONE
+
+%if 0%{?rhel} == 7
+# On RHEL 7, nothing in the virt stack is shipped on aarch64 and
+# libguestfs was not shipped on POWER (fixed in 7.5).  We could in
+# theory make all of this work by having lots more conditionals, but
+# for now limit this package to x86_64 on RHEL.
+ExclusiveArch:  x86_64
 %endif
 
 # If we should verify tarball signature with GPGv2.
 %global verify_tarball_signature 1
 
 # If there are patches which touch autotools files, set this to 1.
-%global patches_touch_autotools 1
+%global patches_touch_autotools %{nil}
 
 # The source directory.
-%global source_directory 1.16-stable
+%global source_directory 1.24-stable
 
 Name:           nbdkit
-Version:        1.16.2
-Release:        4%{?dist}
+Version:        1.24.0
+Release:        3%{?dist}
 Summary:        NBD server
 
 License:        BSD
 URL:            https://github.com/libguestfs/nbdkit
+
+%if 0%{?rhel} >= 8
+# On RHEL 8+, we cannot build the package on i686 (no virt stack).
+ExcludeArch:    i686
+%endif
 
 Source0:        http://libguestfs.org/download/nbdkit/%{source_directory}/%{name}-%{version}.tar.gz
 %if 0%{verify_tarball_signature}
@@ -40,76 +58,86 @@ Source1:        http://libguestfs.org/download/nbdkit/%{source_directory}/%{name
 Source2:        libguestfs.keyring
 %endif
 
+# Maintainer script which helps with handling patches.
+Source3:        copy-patches.sh
+
 # Patches come from this upstream branch:
-# https://github.com/libguestfs/nbdkit/tree/rhel-8.2
+# https://github.com/libguestfs/nbdkit/tree/rhel-8.6
 
 # Patches.
-Patch0001:     0001-server-Allow-D-nbdkit.-debug-flags-for-the-core-serv.patch
-Patch0002:     0002-server-Allow-D-debug-flags-to-contain-dots-for-names.patch
-Patch0003:     0003-server-Add-D-nbdkit.backend.controlpath-and-D-nbdkit.patch
-Patch0004:     0004-python-Add-various-constants-to-the-API.patch
-Patch0005:     0005-python-Implement-nbdkit-API-version-2.patch
-Patch0006:     0006-python-Implement-cache.patch
-Patch0007:     0007-python-Implement-can_zero-can_fast_zero.patch
-Patch0008:     0008-python-Implement-can_multi_conn.patch
-Patch0009:     0009-python-Implement-can_fua-and-can_cache.patch
-Patch0010:     0010-tests-Test-the-Python-plugin-thoroughly.patch
-Patch0011:     0011-New-filter-extentlist.patch
-Patch0012:     0012-extentlist-Documentation-and-test-fixes.patch
-Patch0013:     0013-vddk-Update-for-VDDK-7.0-RHBZ-1831969.patch
-Patch0014:     0014-common-include-Add-ASCII-only-ctype-header-and-ascii.patch
-Patch0015:     0015-curl-Remove-some-useless-debug-messages.patch
-Patch0016:     0016-curl-Fix-D-curl.verbose-1-option.patch
-Patch0017:     0017-curl-Case-insensitive-check-for-accept-ranges-RHBZ-1.patch
-Patch0018:     0018-sh-Don-t-need-to-cast-parameter-of-ascii_is-to-unsig.patch
-Patch0019:     0019-common-include-Add-locale-safe-ascii_strcasecmp-and-.patch
+Patch0001:     0001-cache-cow-Fix-data-corruption-in-zero-and-trim-on-un.patch
+Patch0002:     0002-server-CVE-2021-3716-reset-structured-replies-on-sta.patch
+Patch0003:     0003-server-reset-meta-context-replies-on-starttls.patch
+
 
 %if 0%{patches_touch_autotools}
-BuildRequires: autoconf, automake, libtool
-%endif
-
-%if 0%{patches_touch_autotools}
-BuildRequires: autoconf, automake, libtool
-%endif
-
-%if 0%{?rhel} == 8
-# On RHEL 8, we cannot build the package on i686 (no virt stack).
-ExcludeArch:    i686
+BuildRequires:  autoconf, automake, libtool
 %endif
 
 %ifnarch %{complete_test_arches}
 BuildRequires:  autoconf, automake, libtool
 %endif
+BuildRequires:  gcc, gcc-c++
 BuildRequires:  /usr/bin/pod2man
 BuildRequires:  gnutls-devel
 BuildRequires:  libselinux-devel
-%if 0%{?have_libguestfs}
+%if !0%{?rhel} && 0%{?have_libguestfs}
 BuildRequires:  libguestfs-devel
 %endif
-%if 0%{?have_libvirt}
 BuildRequires:  libvirt-devel
-%endif
 BuildRequires:  xz-devel
 BuildRequires:  zlib-devel
+BuildRequires:  libzstd-devel
 BuildRequires:  libcurl-devel
+BuildRequires:  libnbd-devel >= 1.3.11
 BuildRequires:  libssh-devel
 BuildRequires:  e2fsprogs, e2fsprogs-devel
+%if !0%{?rhel}
+BuildRequires:  genisoimage
+BuildRequires:  rb_libtorrent-devel
+%endif
 BuildRequires:  bash-completion
 BuildRequires:  perl-devel
 BuildRequires:  perl(ExtUtils::Embed)
+%if !0%{?rhel}
 BuildRequires:  python3-devel
+%else
+BuildRequires:  platform-python-devel
+%endif
+%if !0%{?rhel}
+%if 0%{?have_ocaml}
+# Requires OCaml 4.02.2 which contains fix for
+# http://caml.inria.fr/mantis/view.php?id=6693
+BuildRequires:  ocaml >= 4.02.2
+BuildRequires:  ocaml-ocamldoc
+%endif
+BuildRequires:  ruby-devel
+BuildRequires:  tcl-devel
+BuildRequires:  lua-devel
+%endif
 %if 0%{verify_tarball_signature}
 BuildRequires:  gnupg2
 %endif
 
 # Only for running the test suite:
-BuildRequires:  /usr/bin/certtool
+BuildRequires:  %{_bindir}/bc
+BuildRequires:  %{_bindir}/certtool
+BuildRequires:  %{_bindir}/cut
+BuildRequires:  expect
+BuildRequires:  %{_bindir}/hexdump
+BuildRequires:  %{_sbindir}/ip
 BuildRequires:  jq
-BuildRequires:  /usr/bin/nbdsh
-BuildRequires:  /usr/bin/qemu-img
-BuildRequires:  /usr/bin/socat
-BuildRequires:  /usr/sbin/ss
-BuildRequires:  /usr/bin/ssh-keygen
+BuildRequires:  %{_bindir}/nbdcopy
+BuildRequires:  %{_bindir}/nbdinfo
+BuildRequires:  %{_bindir}/nbdsh
+BuildRequires:  %{_bindir}/qemu-img
+BuildRequires:  %{_bindir}/qemu-io
+BuildRequires:  %{_bindir}/qemu-nbd
+BuildRequires:  %{_sbindir}/sfdisk
+BuildRequires:  %{_bindir}/socat
+BuildRequires:  %{_sbindir}/ss
+BuildRequires:  %{_bindir}/stat
+BuildRequires:  %{_bindir}/ssh-keygen
 
 # nbdkit is a metapackage pulling the server and a useful subset
 # of the plugins and filters.
@@ -140,8 +168,8 @@ The key features are:
 
 * Filters can be stacked in front of plugins to transform the output.
 
-In Red Hat Enterprise Linux, '%{name}' is a meta-package which pulls
-in the core server and a useful subset of plugins and filters.
+'%{name}' is a meta-package which pulls in the core server and a
+useful subset of plugins and filters with minimal dependencies.
 
 If you want just the server, install '%{name}-server'.
 
@@ -152,8 +180,6 @@ reading the nbdkit(1) and nbdkit-plugin(3) manual pages.
 %package server
 Summary:        The %{name} server
 License:        BSD
-
-Conflicts:      nbdkit < 1.12
 
 
 %description server
@@ -166,52 +192,62 @@ License:        BSD
 
 Requires:       %{name}-server%{?_isa} = %{version}-%{release}
 Provides:       %{name}-data-plugin = %{version}-%{release}
+Provides:       %{name}-eval-plugin = %{version}-%{release}
 Provides:       %{name}-file-plugin = %{version}-%{release}
 Provides:       %{name}-floppy-plugin = %{version}-%{release}
 Provides:       %{name}-full-plugin = %{version}-%{release}
 Provides:       %{name}-info-plugin = %{version}-%{release}
 Provides:       %{name}-memory-plugin = %{version}-%{release}
 Provides:       %{name}-null-plugin = %{version}-%{release}
+Provides:       %{name}-ondemand-plugin = %{version}-%{release}
 Provides:       %{name}-pattern-plugin = %{version}-%{release}
 Provides:       %{name}-partitioning-plugin = %{version}-%{release}
 Provides:       %{name}-random-plugin = %{version}-%{release}
 Provides:       %{name}-sh-plugin = %{version}-%{release}
+Provides:       %{name}-sparse-random-plugin = %{version}-%{release}
 Provides:       %{name}-split-plugin = %{version}-%{release}
 Provides:       %{name}-streaming-plugin = %{version}-%{release}
 Provides:       %{name}-zero-plugin = %{version}-%{release}
 
 
 %description basic-plugins
-This package contains some basic plugins for %{name} which have only
-trivial dependencies.
+This package contains plugins for %{name} which only depend on simple
+C libraries: glibc, gnutls, libzstd.  Other plugins for nbdkit with
+more complex dependencies are packaged separately.
 
-nbdkit-data-plugin         Serve small amounts of data from the command line.
+nbdkit-data-plugin          Serve small amounts of data from the command line.
 
-nbdkit-file-plugin         The normal file plugin for serving files.
+nbdkit-eval-plugin          Write a shell script plugin on the command line.
 
-nbdkit-floppy-plugin       Create a virtual floppy disk from a directory.
+nbdkit-file-plugin          The normal file plugin for serving files.
 
-nbdkit-full-plugin         A virtual disk that returns ENOSPC errors.
+nbdkit-floppy-plugin        Create a virtual floppy disk from a directory.
 
-nbdkit-info-plugin         Serve client and server information.
+nbdkit-full-plugin          A virtual disk that returns ENOSPC errors.
 
-nbdkit-memory-plugin       A virtual memory plugin.
+nbdkit-info-plugin          Serve client and server information.
 
-nbdkit-null-plugin         A null (bitbucket) plugin.
+nbdkit-memory-plugin        A virtual memory plugin.
 
-nbdkit-pattern-plugin      Fixed test pattern.
+nbdkit-null-plugin          A null (bitbucket) plugin.
 
-nbdkit-partitioning-plugin Create virtual disks from partitions.
+nbdkit-ondemand-plugin      Create filesystems on demand.
 
-nbdkit-random-plugin       Random content plugin for testing.
+nbdkit-pattern-plugin       Fixed test pattern.
 
-nbdkit-sh-plugin           Write plugins as shell scripts or executables.
+nbdkit-partitioning-plugin  Create virtual disks from partitions.
 
-nbdkit-split-plugin        Concatenate one or more files.
+nbdkit-random-plugin        Random content plugin for testing.
 
-nbdkit-streaming-plugin    A streaming file serving plugin.
+nbdkit-sh-plugin            Write plugins as shell scripts or executables.
 
-nbdkit-zero-plugin         Zero-length plugin for testing.
+nbdkit-sparse-random-plugin Make sparse random disks.
+
+nbdkit-split-plugin         Concatenate one or more files.
+
+nbdkit-streaming-plugin     A streaming file serving plugin.
+
+nbdkit-zero-plugin          Zero-length plugin for testing.
 
 
 %package example-plugins
@@ -219,6 +255,10 @@ Summary:        Example plugins for %{name}
 License:        BSD
 
 Requires:       %{name}-server%{?_isa} = %{version}-%{release}
+%if !0%{?rhel}
+# example4 is written in Perl.
+Requires:       %{name}-perl-plugin
+%endif
 
 
 %description example-plugins
@@ -227,6 +267,38 @@ This package contains example plugins for %{name}.
 
 # The plugins below have non-trivial dependencies are so are
 # packaged separately.
+
+%if !0%{?rhel}
+%package cc-plugin
+Summary:        Write small inline C plugins and scripts for %{name}
+License:        BSD
+
+Requires:       %{name}-server%{?_isa} = %{version}-%{release}
+Requires:       gcc
+Requires:       %{_bindir}/cat
+
+
+%description cc-plugin
+This package contains support for writing inline C plugins and scripts
+for %{name}.  NOTE this is NOT the right package for writing plugins
+in C, install %{name}-devel for that.
+%endif
+
+
+%if !0%{?rhel}
+%package cdi-plugin
+Summary:        Containerized Data Import plugin for %{name}
+License:        BSD
+
+Requires:       %{name}-server%{?_isa} = %{version}-%{release}
+Requires:       jq
+Requires:       podman
+
+
+%description cdi-plugin
+This package contains Containerized Data Import support for %{name}.
+%endif
+
 
 %package curl-plugin
 Summary:        HTTP/FTP (cURL) plugin for %{name}
@@ -239,19 +311,59 @@ Requires:       %{name}-server%{?_isa} = %{version}-%{release}
 This package contains cURL (HTTP/FTP) support for %{name}.
 
 
-%package gzip-plugin
-Summary:        GZip file serving plugin for %{name}
+%if !0%{?rhel} && 0%{?have_libguestfs}
+%package guestfs-plugin
+Summary:        libguestfs plugin for %{name}
 License:        BSD
 
-# Upgrade path from RHEL 8.0
-Provides:       %{name}-plugin-gzip = %{version}-%{release}
-Obsoletes:      %{name}-plugin-gzip <= %{version}-%{release}
+Requires:       %{name}-server%{?_isa} = %{version}-%{release}
+
+
+%description guestfs-plugin
+This package is a libguestfs plugin for %{name}.
+%endif
+
+
+%if 0%{?rhel} == 8
+%package gzip-plugin
+Summary:        GZip plugin for %{name}
+License:        BSD
 
 Requires:       %{name}-server%{?_isa} = %{version}-%{release}
 
 
 %description gzip-plugin
-This package is a gzip file serving plugin for %{name}.
+This package is a gzip plugin for %{name}.
+%endif
+
+
+%if !0%{?rhel}
+%package iso-plugin
+Summary:        Virtual ISO 9660 plugin for %{name}
+License:        BSD
+
+Requires:       %{name}-server%{?_isa} = %{version}-%{release}
+Requires:       genisoimage
+
+
+%description iso-plugin
+This package is a virtual ISO 9660 (CD-ROM) plugin for %{name}.
+%endif
+
+
+%if !0%{?rhel}
+%package libvirt-plugin
+Summary:        Libvirt plugin for %{name}
+License:        BSD
+
+Requires:       %{name}-server%{?_isa} = %{version}-%{release}
+
+
+%description libvirt-plugin
+This package is a libvirt plugin for %{name}.  It lets you access
+libvirt guest disks readonly.  It is implemented using the libvirt
+virDomainBlockPeek API.
+%endif
 
 
 %package linuxdisk-plugin
@@ -267,21 +379,94 @@ Requires:       e2fsprogs
 This package is a virtual Linux disk plugin for %{name}.
 
 
+%if !0%{?rhel}
+%package lua-plugin
+Summary:        Lua plugin for %{name}
+License:        BSD
+
+Requires:       %{name}-server%{?_isa} = %{version}-%{release}
+
+
+%description lua-plugin
+This package lets you write Lua plugins for %{name}.
+%endif
+
+
+%package nbd-plugin
+Summary:        NBD proxy / forward plugin for %{name}
+License:        BSD
+
+Requires:       %{name}-server%{?_isa} = %{version}-%{release}
+
+
+%description nbd-plugin
+This package lets you forward NBD connections from %{name}
+to another NBD server.
+
+
+%if !0%{?rhel} && 0%{?have_ocaml}
+%package ocaml-plugin
+Summary:        OCaml plugin for %{name}
+License:        BSD
+
+Requires:       %{name}-server%{?_isa} = %{version}-%{release}
+
+
+%description ocaml-plugin
+This package lets you run OCaml plugins for %{name}.
+
+To compile OCaml plugins you will also need to install
+%{name}-ocaml-plugin-devel.
+
+
+%package ocaml-plugin-devel
+Summary:        OCaml development environment for %{name}
+License:        BSD
+
+Requires:       %{name}-server%{?_isa} = %{version}-%{release}
+Requires:       %{name}-ocaml-plugin%{?_isa} = %{version}-%{release}
+
+
+%description ocaml-plugin-devel
+This package lets you write OCaml plugins for %{name}.
+%endif
+
+
+%if !0%{?rhel}
+%package perl-plugin
+Summary:        Perl plugin for %{name}
+License:        BSD
+
+Requires:       %{name}-server%{?_isa} = %{version}-%{release}
+
+
+%description perl-plugin
+This package lets you write Perl plugins for %{name}.
+%endif
+
+
 %package python-plugin
 Summary:        Python 3 plugin for %{name}
 License:        BSD
-
-# Upgrade path from RHEL 8.0
-Provides:       %{name}-plugin-python-common = %{version}-%{release}
-Obsoletes:      %{name}-plugin-python-common <= %{version}-%{release}
-Provides:       %{name}-plugin-python3 = %{version}-%{release}
-Obsoletes:      %{name}-plugin-python3 <= %{version}-%{release}
 
 Requires:       %{name}-server%{?_isa} = %{version}-%{release}
 
 
 %description python-plugin
 This package lets you write Python 3 plugins for %{name}.
+
+
+%if !0%{?rhel}
+%package ruby-plugin
+Summary:        Ruby plugin for %{name}
+License:        BSD
+
+Requires:       %{name}-server%{?_isa} = %{version}-%{release}
+
+
+%description ruby-plugin
+This package lets you write Ruby plugins for %{name}.
+%endif
 
 
 %package ssh-plugin
@@ -295,14 +480,66 @@ Requires:       %{name}-server%{?_isa} = %{version}-%{release}
 This package contains SSH support for %{name}.
 
 
-%ifarch %{ix86} x86_64
+%package tar-plugin
+Summary:        Tar archive plugin for %{name}
+License:        BSD
+
+Requires:       %{name}-server%{?_isa} = %{version}-%{release}
+Requires:       tar
+
+
+%description tar-plugin
+This package is a tar archive plugin for %{name}.
+
+
+%if !0%{?rhel}
+%package tcl-plugin
+Summary:        Tcl plugin for %{name}
+License:        BSD
+
+Requires:       %{name}-server%{?_isa} = %{version}-%{release}
+
+
+%description tcl-plugin
+This package lets you write Tcl plugins for %{name}.
+%endif
+
+
+%package tmpdisk-plugin
+Summary:        Remote temporary filesystem disk plugin for %{name}
+License:        BSD
+
+Requires:       %{name}-server%{?_isa} = %{version}-%{release}
+# For mkfs and mke2fs (defaults).
+Requires:       util-linux, e2fsprogs
+# For other filesystems.
+Suggests:       xfsprogs
+%if !0%{?rhel}
+Suggests:       ntfsprogs, dosfstools
+%endif
+
+
+%description tmpdisk-plugin
+This package is a remote temporary filesystem disk plugin for %{name}.
+
+
+%if !0%{?rhel}
+%package torrent-plugin
+Summary:        BitTorrent plugin for %{name}
+License:        BSD
+
+Requires:       %{name}-server%{?_isa} = %{version}-%{release}
+
+
+%description torrent-plugin
+This package is a BitTorrent plugin for %{name}.
+%endif
+
+
+%ifarch x86_64
 %package vddk-plugin
 Summary:        VMware VDDK plugin for %{name}
 License:        BSD
-
-# Upgrade path from RHEL 8.0
-Provides:       %{name}-plugin-vddk = %{version}-%{release}
-Obsoletes:      %{name}-plugin-vddk <= %{version}-%{release}
 
 Requires:       %{name}-server%{?_isa} = %{version}-%{release}
 
@@ -321,27 +558,40 @@ Requires:       %{name}-server%{?_isa} = %{version}-%{release}
 Provides:       %{name}-blocksize-filter = %{version}-%{release}
 Provides:       %{name}-cache-filter = %{version}-%{release}
 Provides:       %{name}-cacheextents-filter = %{version}-%{release}
+Provides:       %{name}-checkwrite-filter = %{version}-%{release}
 Provides:       %{name}-cow-filter = %{version}-%{release}
+Provides:       %{name}-ddrescue-filter = %{version}-%{release}
 Provides:       %{name}-delay-filter = %{version}-%{release}
 Provides:       %{name}-error-filter = %{version}-%{release}
+Provides:       %{name}-exitlast-filter = %{version}-%{release}
+Provides:       %{name}-exitwhen-filter = %{version}-%{release}
+Provides:       %{name}-exportname-filter = %{version}-%{release}
 Provides:       %{name}-extentlist-filter = %{version}-%{release}
 Provides:       %{name}-fua-filter = %{version}-%{release}
+Provides:       %{name}-ip-filter = %{version}-%{release}
+Provides:       %{name}-limit-filter = %{version}-%{release}
 Provides:       %{name}-log-filter = %{version}-%{release}
 Provides:       %{name}-nocache-filter = %{version}-%{release}
 Provides:       %{name}-noextents-filter = %{version}-%{release}
+Provides:       %{name}-nofilter-filter = %{version}-%{release}
 Provides:       %{name}-noparallel-filter = %{version}-%{release}
 Provides:       %{name}-nozero-filter = %{version}-%{release}
 Provides:       %{name}-offset-filter = %{version}-%{release}
 Provides:       %{name}-partition-filter = %{version}-%{release}
+Provides:       %{name}-pause-filter = %{version}-%{release}
 Provides:       %{name}-rate-filter = %{version}-%{release}
 Provides:       %{name}-readahead-filter = %{version}-%{release}
 Provides:       %{name}-retry-filter = %{version}-%{release}
 Provides:       %{name}-stats-filter = %{version}-%{release}
+Provides:       %{name}-swab-filter = %{version}-%{release}
+Provides:       %{name}-tls-fallback-filter = %{version}-%{release}
 Provides:       %{name}-truncate-filter = %{version}-%{release}
 
+
 %description basic-filters
-This package contains some basic filters for %{name} which have only
-trivial dependencies.
+This package contains filters for %{name} which only depend on simple
+C libraries: glibc, gnutls.  Other filters for nbdkit with more
+complex dependencies are packaged separately.
 
 nbdkit-blocksize-filter    Adjust block size of requests sent to plugins.
 
@@ -349,21 +599,37 @@ nbdkit-cache-filter        Server-side cache.
 
 nbdkit-cacheextents-filter Cache extents.
 
+nbdkit-checkwrite-filter   Check writes match contents of plugin.
+
 nbdkit-cow-filter          Copy-on-write overlay for read-only plugins.
+
+nbdkit-ddrescue-filter     Filter for serving from ddrescue dump.
 
 nbdkit-delay-filter        Inject read and write delays.
 
 nbdkit-error-filter        Inject errors.
 
+nbdkit-exitlast-filter     Exit on last client connection.
+
+nbdkit-exitwhen-filter     Exit gracefully when an event occurs.
+
+nbdkit-exportname-filter   Adjust export names between client and plugin.
+
 nbdkit-extentlist-filter   Place extent list over a plugin.
 
 nbdkit-fua-filter          Modify flush behaviour in plugins.
+
+nbdkit-ip-filter           Filter clients by IP address.
+
+nbdkit-limit-filter        Limit nr clients that can connect concurrently.
 
 nbdkit-log-filter          Log all transactions to a file.
 
 nbdkit-nocache-filter      Disable cache requests in the underlying plugin.
 
 nbdkit-noextents-filter    Disable extents in the underlying plugin.
+
+nbdkit-nofilter-filter     Passthrough filter.
 
 nbdkit-noparallel-filter   Serialize requests to the underlying plugin.
 
@@ -373,6 +639,8 @@ nbdkit-offset-filter       Serve an offset and range.
 
 nbdkit-partition-filter    Serve a single partition.
 
+nbdkit-pause-filter        Pause NBD requests.
+
 nbdkit-rate-filter         Limit bandwidth by connection or server.
 
 nbdkit-readahead-filter    Prefetch data when reading sequentially.
@@ -381,16 +649,57 @@ nbdkit-retry-filter        Reopen connection on error.
 
 nbdkit-stats-filter        Display statistics about operations.
 
+nbdkit-swab-filter         Filter for swapping byte order.
+
+nbdkit-tls-fallback-filter TLS protection filter.
+
 nbdkit-truncate-filter     Truncate, expand, round up or round down size.
+
+
+%if !0%{?rhel}
+%package ext2-filter
+Summary:        ext2, ext3 and ext4 filesystem support for %{name}
+License:        BSD
+
+Requires:       %{name}-server%{?_isa} = %{version}-%{release}
+
+# Remove in Fedora 34:
+Provides:       %{name}-ext2-plugin = %{version}-%{release}
+Obsoletes:      %{name}-ext2-plugin <= %{version}-%{release}
+
+
+%description ext2-filter
+This package contains ext2, ext3 and ext4 filesystem support for
+%{name}.
+%endif
+
+
+%package gzip-filter
+Summary:        GZip filter for %{name}
+License:        BSD
+
+Requires:       %{name}-server%{?_isa} = %{version}-%{release}
+
+
+%description gzip-filter
+This package is a gzip filter for %{name}.
+
+
+%package tar-filter
+Summary:        Tar archive filter for %{name}
+License:        BSD
+
+Requires:       %{name}-server%{?_isa} = %{version}-%{release}
+Requires:       tar
+
+
+%description tar-filter
+This package is a tar archive filter for %{name}.
 
 
 %package xz-filter
 Summary:        XZ filter for %{name}
 License:        BSD
-
-# Upgrade path from RHEL 8.0
-Provides:       %{name}-plugin-xz = %{version}-%{release}
-Obsoletes:      %{name}-plugin-xz <= %{version}-%{release}
 
 Requires:       %{name}-server%{?_isa} = %{version}-%{release}
 
@@ -437,35 +746,51 @@ autoreconf -i
 
 %ifnarch %{complete_test_arches}
 # Simplify the test suite so it doesn't require qemu.
-sed -i -e '/^if HAVE_LIBGUESTFS/,/^endif HAVE_LIBGUESTFS/d' tests/Makefile.am
+sed -i -e 's/^LIBGUESTFS_TESTS/xLIBGUESTFS_TESTS/' tests/Makefile.am
 sed -i -e '/^if HAVE_GUESTFISH/,/^endif HAVE_GUESTFISH/d' tests/Makefile.am
 autoreconf -i
 %endif
 
 
 %build
+# Golang bindings are not enabled in the build since they don't
+# need to be.  Most people would use them by copying the upstream
+# package into their vendor/ directory.
+#
+# %%{__python3} expands to platform-python, so we don't depend on
+# the python module (see RHBZ#1659159, RHBZ#1867964).
+export PYTHON=%{__python3}
 %configure \
-    PYTHON=%{_bindir}/python3 \
+    --with-extra='%{name}-%{version}-%{release}' \
     --disable-static \
+    --disable-golang \
+    --disable-rust \
+%if !0%{?rhel} && 0%{?have_ocaml}
+    --enable-ocaml \
+%else
+    --disable-ocaml \
+%endif
+%if 0%{?rhel}
     --disable-lua \
     --disable-perl \
-    --disable-nbd-plugin \
-    --disable-ocaml \
-    --disable-ruby \
-    --disable-rust \
     --disable-ruby \
     --disable-tcl \
     --without-ext2 \
     --without-iso \
-    --without-libguestfs \
     --without-libvirt \
+%endif
+%if !0%{?rhel} && 0%{?have_libguestfs}
+    --with-libguestfs \
+%else
+    --without-libguestfs \
+%endif
     --with-tls-priority=@NBDKIT,SYSTEM
 
 # Verify that it picked the correct version of Python
 # to avoid RHBZ#1404631 happening again silently.
 grep '^PYTHON_VERSION = 3' Makefile
 
-make %{?_smp_mflags}
+%make_build
 
 
 %install
@@ -478,8 +803,25 @@ find $RPM_BUILD_ROOT -name '*.la' -delete
 # rust plugin is built.  Delete it if this happens.
 rm -f $RPM_BUILD_ROOT%{_mandir}/man3/nbdkit-rust-plugin.3*
 
+%if 0%{?rhel} != 8
+# Remove the deprecated gzip plugin (use gzip filter instead).
+rm $RPM_BUILD_ROOT%{_libdir}/%{name}/plugins/nbdkit-gzip-plugin.so
+rm $RPM_BUILD_ROOT%{_mandir}/man1/nbdkit-gzip-plugin.1*
+%endif
+
+%if 0%{?rhel}
+# In RHEL, remove some plugins we cannot --disable.
+for f in cc cdi torrent; do
+    rm -f $RPM_BUILD_ROOT%{_libdir}/%{name}/plugins/nbdkit-$f-plugin.so
+    rm -f $RPM_BUILD_ROOT%{_mandir}/man?/nbdkit-$f-plugin.*
+done
+rm -f $RPM_BUILD_ROOT%{_libdir}/%{name}/plugins/nbdkit-S3-plugin
+rm -f $RPM_BUILD_ROOT%{_mandir}/man1/nbdkit-S3-plugin.1*
+%endif
+
 
 %check
+%ifnarch %{broken_test_arches}
 # Workaround for broken libvirt (RHBZ#1138604).
 mkdir -p $HOME/.cache/libvirt
 
@@ -487,24 +829,33 @@ mkdir -p $HOME/.cache/libvirt
 # rethink this test upstream.
 truncate -s 0 tests/test-captive.sh
 
-# Temporarily kill tests/test-shutdown.sh because this test is racy on
-# slow hardware.
-truncate -s 0 tests/test-shutdown.sh
-
 %ifarch s390x
 # Temporarily kill tests/test-cache-max-size.sh since it fails
 # sometimes on s390x for unclear reasons.
 truncate -s 0 tests/test-cache-max-size.sh
 %endif
 
+# Temporarily kill test-nbd-tls.sh and test-nbd-tls-psk.sh
+# https://www.redhat.com/archives/libguestfs/2020-March/msg00191.html
+truncate -s 0 tests/test-nbd-tls.sh tests/test-nbd-tls-psk.sh
+
+# Kill tests/test-cc-ocaml.sh.  Requires upstream fix (commit bce54e7df25).
+truncate -s 0 tests/test-cc-ocaml.sh
+
 # Make sure we can see the debug messages (RHBZ#1230160).
 export LIBGUESTFS_DEBUG=1
 export LIBGUESTFS_TRACE=1
 
-make %{?_smp_mflags} check || {
+%make_build check || {
     cat tests/test-suite.log
     exit 1
   }
+%endif
+
+
+%if 0%{?have_ocaml}
+%ldconfig_scriptlets plugin-ocaml
+%endif
 
 
 %files
@@ -520,6 +871,7 @@ make %{?_smp_mflags} check || {
 %dir %{_libdir}/%{name}/filters
 %{_mandir}/man1/nbdkit.1*
 %{_mandir}/man1/nbdkit-captive.1*
+%{_mandir}/man1/nbdkit-client.1*
 %{_mandir}/man1/nbdkit-loop.1*
 %{_mandir}/man1/nbdkit-probing.1*
 %{_mandir}/man1/nbdkit-protocol.1*
@@ -532,30 +884,36 @@ make %{?_smp_mflags} check || {
 %doc README
 %license LICENSE
 %{_libdir}/%{name}/plugins/nbdkit-data-plugin.so
+%{_libdir}/%{name}/plugins/nbdkit-eval-plugin.so
 %{_libdir}/%{name}/plugins/nbdkit-file-plugin.so
 %{_libdir}/%{name}/plugins/nbdkit-floppy-plugin.so
 %{_libdir}/%{name}/plugins/nbdkit-full-plugin.so
 %{_libdir}/%{name}/plugins/nbdkit-info-plugin.so
 %{_libdir}/%{name}/plugins/nbdkit-memory-plugin.so
 %{_libdir}/%{name}/plugins/nbdkit-null-plugin.so
+%{_libdir}/%{name}/plugins/nbdkit-ondemand-plugin.so
 %{_libdir}/%{name}/plugins/nbdkit-partitioning-plugin.so
 %{_libdir}/%{name}/plugins/nbdkit-pattern-plugin.so
 %{_libdir}/%{name}/plugins/nbdkit-random-plugin.so
 %{_libdir}/%{name}/plugins/nbdkit-sh-plugin.so
+%{_libdir}/%{name}/plugins/nbdkit-sparse-random-plugin.so
 %{_libdir}/%{name}/plugins/nbdkit-split-plugin.so
 %{_libdir}/%{name}/plugins/nbdkit-streaming-plugin.so
 %{_libdir}/%{name}/plugins/nbdkit-zero-plugin.so
 %{_mandir}/man1/nbdkit-data-plugin.1*
+%{_mandir}/man1/nbdkit-eval-plugin.1*
 %{_mandir}/man1/nbdkit-file-plugin.1*
 %{_mandir}/man1/nbdkit-floppy-plugin.1*
 %{_mandir}/man1/nbdkit-full-plugin.1*
 %{_mandir}/man1/nbdkit-info-plugin.1*
 %{_mandir}/man1/nbdkit-memory-plugin.1*
 %{_mandir}/man1/nbdkit-null-plugin.1*
+%{_mandir}/man1/nbdkit-ondemand-plugin.1*
 %{_mandir}/man1/nbdkit-partitioning-plugin.1*
 %{_mandir}/man1/nbdkit-pattern-plugin.1*
 %{_mandir}/man1/nbdkit-random-plugin.1*
 %{_mandir}/man3/nbdkit-sh-plugin.3*
+%{_mandir}/man1/nbdkit-sparse-random-plugin.1*
 %{_mandir}/man1/nbdkit-split-plugin.1*
 %{_mandir}/man1/nbdkit-streaming-plugin.1*
 %{_mandir}/man1/nbdkit-zero-plugin.1*
@@ -565,7 +923,28 @@ make %{?_smp_mflags} check || {
 %doc README
 %license LICENSE
 %{_libdir}/%{name}/plugins/nbdkit-example*-plugin.so
+%if !0%{?rhel}
+%{_libdir}/%{name}/plugins/nbdkit-example4-plugin
+%endif
 %{_mandir}/man1/nbdkit-example*-plugin.1*
+
+
+%if !0%{?rhel}
+%files cc-plugin
+%doc README
+%license LICENSE
+%{_libdir}/%{name}/plugins/nbdkit-cc-plugin.so
+%{_mandir}/man3/nbdkit-cc-plugin.3*
+%endif
+
+
+%if !0%{?rhel}
+%files cdi-plugin
+%doc README
+%license LICENSE
+%{_libdir}/%{name}/plugins/nbdkit-cdi-plugin.so
+%{_mandir}/man1/nbdkit-cdi-plugin.1*
+%endif
 
 
 %files curl-plugin
@@ -575,11 +954,40 @@ make %{?_smp_mflags} check || {
 %{_mandir}/man1/nbdkit-curl-plugin.1*
 
 
+%if !0%{?rhel} && 0%{?have_libguestfs}
+%files guestfs-plugin
+%doc README
+%license LICENSE
+%{_libdir}/%{name}/plugins/nbdkit-guestfs-plugin.so
+%{_mandir}/man1/nbdkit-guestfs-plugin.1*
+%endif
+
+
+%if 0%{?rhel} == 8
 %files gzip-plugin
 %doc README
 %license LICENSE
 %{_libdir}/%{name}/plugins/nbdkit-gzip-plugin.so
 %{_mandir}/man1/nbdkit-gzip-plugin.1*
+%endif
+
+
+%if !0%{?rhel}
+%files iso-plugin
+%doc README
+%license LICENSE
+%{_libdir}/%{name}/plugins/nbdkit-iso-plugin.so
+%{_mandir}/man1/nbdkit-iso-plugin.1*
+%endif
+
+
+%if !0%{?rhel}
+%files libvirt-plugin
+%doc README
+%license LICENSE
+%{_libdir}/%{name}/plugins/nbdkit-libvirt-plugin.so
+%{_mandir}/man1/nbdkit-libvirt-plugin.1*
+%endif
 
 
 %files linuxdisk-plugin
@@ -589,11 +997,59 @@ make %{?_smp_mflags} check || {
 %{_mandir}/man1/nbdkit-linuxdisk-plugin.1*
 
 
+%if !0%{?rhel}
+%files lua-plugin
+%doc README
+%license LICENSE
+%{_libdir}/%{name}/plugins/nbdkit-lua-plugin.so
+%{_mandir}/man3/nbdkit-lua-plugin.3*
+%endif
+
+
+%files nbd-plugin
+%doc README
+%license LICENSE
+%{_libdir}/%{name}/plugins/nbdkit-nbd-plugin.so
+%{_mandir}/man1/nbdkit-nbd-plugin.1*
+
+
+%if !0%{?rhel} && 0%{?have_ocaml}
+%files ocaml-plugin
+%doc README
+%license LICENSE
+%{_libdir}/libnbdkitocaml.so.*
+
+%files ocaml-plugin-devel
+%{_libdir}/libnbdkitocaml.so
+%{_libdir}/ocaml/NBDKit.*
+%{_mandir}/man3/nbdkit-ocaml-plugin.3*
+%{_mandir}/man3/NBDKit.3*
+%endif
+
+
+%if !0%{?rhel}
+%files perl-plugin
+%doc README
+%license LICENSE
+%{_libdir}/%{name}/plugins/nbdkit-perl-plugin.so
+%{_mandir}/man3/nbdkit-perl-plugin.3*
+%endif
+
+
 %files python-plugin
 %doc README
 %license LICENSE
 %{_libdir}/%{name}/plugins/nbdkit-python-plugin.so
 %{_mandir}/man3/nbdkit-python-plugin.3*
+
+
+%if !0%{?rhel}
+%files ruby-plugin
+%doc README
+%license LICENSE
+%{_libdir}/%{name}/plugins/nbdkit-ruby-plugin.so
+%{_mandir}/man3/nbdkit-ruby-plugin.3*
+%endif
 
 
 %files ssh-plugin
@@ -603,7 +1059,39 @@ make %{?_smp_mflags} check || {
 %{_mandir}/man1/nbdkit-ssh-plugin.1*
 
 
-%ifarch %{ix86} x86_64
+%files tar-plugin
+%doc README
+%license LICENSE
+%{_libdir}/%{name}/plugins/nbdkit-tar-plugin.so
+%{_mandir}/man1/nbdkit-tar-plugin.1*
+
+
+%if !0%{?rhel}
+%files tcl-plugin
+%doc README
+%license LICENSE
+%{_libdir}/%{name}/plugins/nbdkit-tcl-plugin.so
+%{_mandir}/man3/nbdkit-tcl-plugin.3*
+%endif
+
+
+%files tmpdisk-plugin
+%doc README
+%license LICENSE
+%{_libdir}/%{name}/plugins/nbdkit-tmpdisk-plugin.so
+%{_mandir}/man1/nbdkit-tmpdisk-plugin.1*
+
+
+%if !0%{?rhel}
+%files torrent-plugin
+%doc README
+%license LICENSE
+%{_libdir}/%{name}/plugins/nbdkit-torrent-plugin.so
+%{_mandir}/man1/nbdkit-torrent-plugin.1*
+%endif
+
+
+%ifarch x86_64
 %files vddk-plugin
 %doc README
 %license LICENSE
@@ -618,43 +1106,88 @@ make %{?_smp_mflags} check || {
 %{_libdir}/%{name}/filters/nbdkit-blocksize-filter.so
 %{_libdir}/%{name}/filters/nbdkit-cache-filter.so
 %{_libdir}/%{name}/filters/nbdkit-cacheextents-filter.so
+%{_libdir}/%{name}/filters/nbdkit-checkwrite-filter.so
 %{_libdir}/%{name}/filters/nbdkit-cow-filter.so
+%{_libdir}/%{name}/filters/nbdkit-ddrescue-filter.so
 %{_libdir}/%{name}/filters/nbdkit-delay-filter.so
 %{_libdir}/%{name}/filters/nbdkit-error-filter.so
+%{_libdir}/%{name}/filters/nbdkit-exitlast-filter.so
+%{_libdir}/%{name}/filters/nbdkit-exitwhen-filter.so
+%{_libdir}/%{name}/filters/nbdkit-exportname-filter.so
 %{_libdir}/%{name}/filters/nbdkit-extentlist-filter.so
 %{_libdir}/%{name}/filters/nbdkit-fua-filter.so
+%{_libdir}/%{name}/filters/nbdkit-ip-filter.so
+%{_libdir}/%{name}/filters/nbdkit-limit-filter.so
 %{_libdir}/%{name}/filters/nbdkit-log-filter.so
 %{_libdir}/%{name}/filters/nbdkit-nocache-filter.so
 %{_libdir}/%{name}/filters/nbdkit-noextents-filter.so
+%{_libdir}/%{name}/filters/nbdkit-nofilter-filter.so
 %{_libdir}/%{name}/filters/nbdkit-noparallel-filter.so
 %{_libdir}/%{name}/filters/nbdkit-nozero-filter.so
 %{_libdir}/%{name}/filters/nbdkit-offset-filter.so
 %{_libdir}/%{name}/filters/nbdkit-partition-filter.so
+%{_libdir}/%{name}/filters/nbdkit-pause-filter.so
 %{_libdir}/%{name}/filters/nbdkit-rate-filter.so
 %{_libdir}/%{name}/filters/nbdkit-readahead-filter.so
 %{_libdir}/%{name}/filters/nbdkit-retry-filter.so
 %{_libdir}/%{name}/filters/nbdkit-stats-filter.so
+%{_libdir}/%{name}/filters/nbdkit-swab-filter.so
+%{_libdir}/%{name}/filters/nbdkit-tls-fallback-filter.so
 %{_libdir}/%{name}/filters/nbdkit-truncate-filter.so
 %{_mandir}/man1/nbdkit-blocksize-filter.1*
 %{_mandir}/man1/nbdkit-cache-filter.1*
 %{_mandir}/man1/nbdkit-cacheextents-filter.1*
+%{_mandir}/man1/nbdkit-checkwrite-filter.1*
 %{_mandir}/man1/nbdkit-cow-filter.1*
+%{_mandir}/man1/nbdkit-ddrescue-filter.1*
 %{_mandir}/man1/nbdkit-delay-filter.1*
 %{_mandir}/man1/nbdkit-error-filter.1*
+%{_mandir}/man1/nbdkit-exitlast-filter.1*
+%{_mandir}/man1/nbdkit-exitwhen-filter.1*
+%{_mandir}/man1/nbdkit-exportname-filter.1*
 %{_mandir}/man1/nbdkit-extentlist-filter.1*
 %{_mandir}/man1/nbdkit-fua-filter.1*
+%{_mandir}/man1/nbdkit-ip-filter.1*
+%{_mandir}/man1/nbdkit-limit-filter.1*
 %{_mandir}/man1/nbdkit-log-filter.1*
 %{_mandir}/man1/nbdkit-nocache-filter.1*
 %{_mandir}/man1/nbdkit-noextents-filter.1*
+%{_mandir}/man1/nbdkit-nofilter-filter.1*
 %{_mandir}/man1/nbdkit-noparallel-filter.1*
 %{_mandir}/man1/nbdkit-nozero-filter.1*
 %{_mandir}/man1/nbdkit-offset-filter.1*
 %{_mandir}/man1/nbdkit-partition-filter.1*
+%{_mandir}/man1/nbdkit-pause-filter.1*
 %{_mandir}/man1/nbdkit-rate-filter.1*
 %{_mandir}/man1/nbdkit-readahead-filter.1*
 %{_mandir}/man1/nbdkit-retry-filter.1*
 %{_mandir}/man1/nbdkit-stats-filter.1*
+%{_mandir}/man1/nbdkit-swab-filter.1*
+%{_mandir}/man1/nbdkit-tls-fallback-filter.1*
 %{_mandir}/man1/nbdkit-truncate-filter.1*
+
+
+%if !0%{?rhel}
+%files ext2-filter
+%doc README
+%license LICENSE
+%{_libdir}/%{name}/filters/nbdkit-ext2-filter.so
+%{_mandir}/man1/nbdkit-ext2-filter.1*
+%endif
+
+
+%files gzip-filter
+%doc README
+%license LICENSE
+%{_libdir}/%{name}/filters/nbdkit-gzip-filter.so
+%{_mandir}/man1/nbdkit-gzip-filter.1*
+
+
+%files tar-filter
+%doc README
+%license LICENSE
+%{_libdir}/%{name}/filters/nbdkit-tar-filter.so
+%{_mandir}/man1/nbdkit-tar-filter.1*
 
 
 %files xz-filter
@@ -669,8 +1202,24 @@ make %{?_smp_mflags} check || {
 %license LICENSE
 # Include the source of the example plugins in the documentation.
 %doc plugins/example*/*.c
-%doc plugins/python/example.py
+%if !0%{?rhel}
+%doc plugins/example4/nbdkit-example4-plugin
+%doc plugins/lua/example.lua
+%endif
+%if !0%{?rhel} && 0%{?have_ocaml}
+%doc plugins/ocaml/example.ml
+%endif
+%if !0%{?rhel}
+%doc plugins/perl/example.pl
+%endif
+%doc plugins/python/examples/*.py
+%if !0%{?rhel}
+%doc plugins/ruby/example.rb
+%endif
 %doc plugins/sh/example.sh
+%if !0%{?rhel}
+%doc plugins/tcl/example.tcl
+%endif
 %{_includedir}/nbdkit-common.h
 %{_includedir}/nbdkit-filter.h
 %{_includedir}/nbdkit-plugin.h
@@ -689,6 +1238,18 @@ make %{?_smp_mflags} check || {
 
 
 %changelog
+* Mon Sep 06 2021 Richard W.M. Jones <rjones@redhat.com> - 1.24.0-3
+- Fix CVE-2021-3716 NBD_OPT_STRUCTURED_REPLY injection on STARTTLS
+  resolves: rhbz#1994915
+
+* Mon Sep 06 2021 Richard W.M. Jones <rjones@redhat.com> - 1.24.0-2
+- Fix data corruption in zero and trim on unaligned tail
+  resolves: rhbz#1990135
+
+* Thu Sep 2 2021 Danilo C. L. de Paula <ddepaula@redhat.com> - 1.24.0-1.el8
+- Resolves: bz#2000225
+  (Rebase virt:rhel module:stream based on AV-8.6)
+
 * Thu Jun 04 2020 Danilo C. L. de Paula <ddepaula@redhat.com> - 1.16.2
 - Resolves: bz#1810193
   (Upgrade components in virt:rhel module:stream for RHEL-8.3 release)
