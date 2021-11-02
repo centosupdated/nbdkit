@@ -1,0 +1,26 @@
+From 8d2ef02bd4de988e20ad1efba8038d311cd59665 Mon Sep 17 00:00:00 2001
+From: Eric Blake <eblake@redhat.com>
+Date: Wed, 18 Aug 2021 19:16:43 -0500
+Subject: [PATCH] cow: Ship cow.h header
+
+Fixes: 7182c47d0 (cow: Make the block size configurable)
+(cherry picked from commit 75ff1b8b1afb3744b21a306c62e4973c90d386be)
+---
+ filters/cow/Makefile.am | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/filters/cow/Makefile.am b/filters/cow/Makefile.am
+index a80ccd8f..88cda497 100644
+--- a/filters/cow/Makefile.am
++++ b/filters/cow/Makefile.am
+@@ -39,6 +39,7 @@ nbdkit_cow_filter_la_SOURCES = \
+ 	blk.c \
+ 	blk.h \
+ 	cow.c \
++	cow.h \
+ 	$(top_srcdir)/include/nbdkit-filter.h \
+ 	$(NULL)
+ 
+-- 
+2.31.1
+
