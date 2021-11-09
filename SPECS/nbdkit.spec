@@ -19,7 +19,7 @@
 
 # If the test suite is broken on a particular architecture, document
 # it as a bug and add it to this list.
-%global broken_test_arches NONE
+%global broken_test_arches aarch64
 
 %if 0%{?rhel} == 7
 # On RHEL 7, nothing in the virt stack is shipped on aarch64 and
