@@ -47,10 +47,10 @@ ExclusiveArch:  x86_64
 %global patches_touch_autotools 1
 
 # The source directory.
-%global source_directory 1.26-stable
+%global source_directory 1.28-stable
 
 Name:           nbdkit
-Version:        1.26.5
+Version:        1.28.2
 Release:        1%{?dist}
 Summary:        NBD server
 
@@ -76,30 +76,30 @@ Source3:        copy-patches.sh
 # https://gitlab.com/nbdkit/nbdkit/-/commits/rhel-9.0/
 
 # Patches.
-Patch0001:     0001-server-reset-meta-context-replies-on-starttls.patch
-Patch0002:     0002-cache-Reduce-verbosity-of-debugging.patch
-Patch0003:     0003-cache-cow-Add-blk_read_multiple-function.patch
-Patch0004:     0004-cache-cow-Use-full-pread-pwrite-operations.patch
-Patch0005:     0005-cache-Implement-cache-on-read-PATH.patch
-Patch0006:     0006-cache-Add-cache-min-block-size-parameter.patch
-Patch0007:     0007-cache-cow-Use-a-64K-block-size-by-default.patch
-Patch0008:     0008-cache-Refactor-printing-state-into-new-function.patch
-Patch0009:     0009-tests-cache-Test-cache-on-read-option-really-caches.patch
-Patch0010:     0010-cow-Implement-cow-on-read.patch
-Patch0011:     0011-delay-Add-delay-open-and-delay-close.patch
-Patch0012:     0012-python-Implement-.cleanup-method.patch
-Patch0013:     0013-cow-General-revision-and-updates-to-the-manual.patch
-Patch0014:     0014-cache-Move-plugin-args-in-synopsis-earlier.patch
-Patch0015:     0015-data-Improve-the-example-with-a-diagram.patch
-Patch0016:     0016-cow-Add-some-more-debugging-especially-for-blk_read_.patch
-Patch0017:     0017-delay-Fix-delay-close.patch
-Patch0018:     0018-delay-Test-delay-open-and-delay-close.patch
-Patch0019:     0019-vddk-Implement-can_flush-and-can_fua.patch
-Patch0020:     0020-vddk-Replace-DEBUG_CALL-with-bracketed-VDDK_CALL_STA.patch
-Patch0021:     0021-tests-Add-a-better-test-of-real-VDDK.patch
-Patch0022:     0022-vddk-Add-stats-about-the-amount-of-time-spent-in-VDD.patch
-Patch0023:     0023-cow-Make-the-block-size-configurable.patch
-Patch0024:     0024-cow-Ship-cow.h-header.patch
+Patch0001:     0001-vddk-Refactor-how-D-vddk.stats-1-is-collected.patch
+Patch0002:     0002-vddk-Extend-D-vddk.stats-1-to-show-number-of-calls-a.patch
+Patch0003:     0003-vddk-Simplify-and-consolidate-VDDK_CALL_START-END-ma.patch
+Patch0004:     0004-vddk-Document-troubleshooting-performance-problems.patch
+Patch0005:     0005-vddk-Include-VDDK-major-library-version-in-dump-plug.patch
+Patch0006:     0006-vddk-Add-logical-and-physical-sector-size-to-D-vddk..patch
+Patch0007:     0007-vddk-Fix-typo-in-debug-message.patch
+Patch0008:     0008-vddk-Only-print-vddk_library_version-when-we-managed.patch
+Patch0009:     0009-vddk-Print-one-line-in-dump-plugin-output-for-each-V.patch
+Patch0010:     0010-vddk-Move-minimum-version-to-VDDK-6.5.patch
+Patch0011:     0011-vddk-Add-read-write-and-wait-asynchronous-functions.patch
+Patch0012:     0012-vddk-Start-to-split-VDDK-over-several-files.patch
+Patch0013:     0013-vddk-Refactor-D-vddk.stats-1-into-a-new-file.patch
+Patch0014:     0014-vddk-Implement-parallel-thread-model.patch
+Patch0015:     0015-vddk-Assume-that-VixDiskLib_Flush-is-available.patch
+Patch0016:     0016-vddk-Simplify-detection-of-VDDK-symbols-and-baseline.patch
+Patch0017:     0017-vddk-Remove-some-whitespace-from-a-couple-of-functio.patch
+Patch0018:     0018-vddk-Move-config-debug-error-and-utility-functions-a.patch
+Patch0019:     0019-common-utils-test-vector.c-Add-vector-benchmarks.patch
+Patch0020:     0020-common-urils-vector.c-Optimize-vector-append.patch
+Patch0021:     0021-common-utils-vector-Rename-alloc-to-cap.patch
+Patch0022:     0022-common-utils-vector-Rename-size-to-len.patch
+Patch0023:     0023-podwrapper.pl.in-Use-short-commit-date.patch
+Patch0024:     0024-ocaml-Replace-noalloc-with-noalloc-annotation.patch
 
 BuildRequires: make
 %if 0%{patches_touch_autotools}
@@ -125,7 +125,7 @@ BuildRequires:  libnbd-devel >= 1.3.11
 BuildRequires:  libssh-devel
 BuildRequires:  e2fsprogs, e2fsprogs-devel
 %if !0%{?rhel}
-BuildRequires:  genisoimage
+BuildRequires:  xorriso
 BuildRequires:  rb_libtorrent-devel
 %endif
 BuildRequires:  bash-completion
@@ -217,16 +217,18 @@ reading the nbdkit(1) and nbdkit-plugin(3) manual pages.
 %package server
 Summary:        The %{name} server
 License:        BSD
-
+Provides:       %{name}-null-plugin = %{version}-%{release}
 
 %description server
-This package contains the %{name} server with no plugins or filters.
+This package contains the %{name} server with only the null plugin
+and no filters.  To install a basic set of plugins and filters you
+need to install "nbdkit-basic-plugins", "nbdkit-basic-filters" or
+the metapackage "nbdkit".
 
 
 %package basic-plugins
 Summary:        Basic plugins for %{name}
 License:        BSD
-
 Requires:       %{name}-server%{?_isa} = %{version}-%{release}
 Provides:       %{name}-data-plugin = %{version}-%{release}
 Provides:       %{name}-eval-plugin = %{version}-%{release}
@@ -235,7 +237,6 @@ Provides:       %{name}-floppy-plugin = %{version}-%{release}
 Provides:       %{name}-full-plugin = %{version}-%{release}
 Provides:       %{name}-info-plugin = %{version}-%{release}
 Provides:       %{name}-memory-plugin = %{version}-%{release}
-Provides:       %{name}-null-plugin = %{version}-%{release}
 Provides:       %{name}-ondemand-plugin = %{version}-%{release}
 Provides:       %{name}-pattern-plugin = %{version}-%{release}
 Provides:       %{name}-partitioning-plugin = %{version}-%{release}
@@ -265,8 +266,6 @@ nbdkit-info-plugin          Serve client and server information.
 
 nbdkit-memory-plugin        A virtual memory plugin.
 
-nbdkit-null-plugin          A null (bitbucket) plugin.
-
 nbdkit-ondemand-plugin      Create filesystems on demand.
 
 nbdkit-pattern-plugin       Fixed test pattern.
@@ -287,13 +286,11 @@ nbdkit-zero-plugin          Zero-length plugin for testing.
 %package example-plugins
 Summary:        Example plugins for %{name}
 License:        BSD
-
 Requires:       %{name}-server%{?_isa} = %{version}-%{release}
 %if !0%{?rhel}
 # example4 is written in Perl.
 Requires:       %{name}-perl-plugin
 %endif
-
 
 %description example-plugins
 This package contains example plugins for %{name}.
@@ -306,11 +303,9 @@ This package contains example plugins for %{name}.
 %package cc-plugin
 Summary:        Write small inline C plugins and scripts for %{name}
 License:        BSD
-
 Requires:       %{name}-server%{?_isa} = %{version}-%{release}
 Requires:       gcc
 Requires:       %{_bindir}/cat
-
 
 %description cc-plugin
 This package contains support for writing inline C plugins and scripts
@@ -323,11 +318,9 @@ in C, install %{name}-devel for that.
 %package cdi-plugin
 Summary:        Containerized Data Import plugin for %{name}
 License:        BSD
-
 Requires:       %{name}-server%{?_isa} = %{version}-%{release}
 Requires:       jq
 Requires:       podman
-
 
 %description cdi-plugin
 This package contains Containerized Data Import support for %{name}.
@@ -337,9 +330,7 @@ This package contains Containerized Data Import support for %{name}.
 %package curl-plugin
 Summary:        HTTP/FTP (cURL) plugin for %{name}
 License:        BSD
-
 Requires:       %{name}-server%{?_isa} = %{version}-%{release}
-
 
 %description curl-plugin
 This package contains cURL (HTTP/FTP) support for %{name}.
@@ -349,9 +340,7 @@ This package contains cURL (HTTP/FTP) support for %{name}.
 %package guestfs-plugin
 Summary:        libguestfs plugin for %{name}
 License:        BSD
-
 Requires:       %{name}-server%{?_isa} = %{version}-%{release}
-
 
 %description guestfs-plugin
 This package is a libguestfs plugin for %{name}.
@@ -362,10 +351,8 @@ This package is a libguestfs plugin for %{name}.
 %package iso-plugin
 Summary:        Virtual ISO 9660 plugin for %{name}
 License:        BSD
-
 Requires:       %{name}-server%{?_isa} = %{version}-%{release}
-Requires:       genisoimage
-
+Requires:       xorriso
 
 %description iso-plugin
 This package is a virtual ISO 9660 (CD-ROM) plugin for %{name}.
@@ -376,9 +363,7 @@ This package is a virtual ISO 9660 (CD-ROM) plugin for %{name}.
 %package libvirt-plugin
 Summary:        Libvirt plugin for %{name}
 License:        BSD
-
 Requires:       %{name}-server%{?_isa} = %{version}-%{release}
-
 
 %description libvirt-plugin
 This package is a libvirt plugin for %{name}.  It lets you access
@@ -390,11 +375,9 @@ virDomainBlockPeek API.
 %package linuxdisk-plugin
 Summary:        Virtual Linux disk plugin for %{name}
 License:        BSD
-
 Requires:       %{name}-server%{?_isa} = %{version}-%{release}
 # for mke2fs
 Requires:       e2fsprogs
-
 
 %description linuxdisk-plugin
 This package is a virtual Linux disk plugin for %{name}.
@@ -404,9 +387,7 @@ This package is a virtual Linux disk plugin for %{name}.
 %package lua-plugin
 Summary:        Lua plugin for %{name}
 License:        BSD
-
 Requires:       %{name}-server%{?_isa} = %{version}-%{release}
-
 
 %description lua-plugin
 This package lets you write Lua plugins for %{name}.
@@ -416,9 +397,7 @@ This package lets you write Lua plugins for %{name}.
 %package nbd-plugin
 Summary:        NBD proxy / forward plugin for %{name}
 License:        BSD
-
 Requires:       %{name}-server%{?_isa} = %{version}-%{release}
-
 
 %description nbd-plugin
 This package lets you forward NBD connections from %{name}
@@ -429,9 +408,7 @@ to another NBD server.
 %package ocaml-plugin
 Summary:        OCaml plugin for %{name}
 License:        BSD
-
 Requires:       %{name}-server%{?_isa} = %{version}-%{release}
-
 
 %description ocaml-plugin
 This package lets you run OCaml plugins for %{name}.
@@ -443,10 +420,8 @@ To compile OCaml plugins you will also need to install
 %package ocaml-plugin-devel
 Summary:        OCaml development environment for %{name}
 License:        BSD
-
 Requires:       %{name}-server%{?_isa} = %{version}-%{release}
 Requires:       %{name}-ocaml-plugin%{?_isa} = %{version}-%{release}
-
 
 %description ocaml-plugin-devel
 This package lets you write OCaml plugins for %{name}.
@@ -457,9 +432,7 @@ This package lets you write OCaml plugins for %{name}.
 %package perl-plugin
 Summary:        Perl plugin for %{name}
 License:        BSD
-
 Requires:       %{name}-server%{?_isa} = %{version}-%{release}
-
 
 %description perl-plugin
 This package lets you write Perl plugins for %{name}.
@@ -469,9 +442,7 @@ This package lets you write Perl plugins for %{name}.
 %package python-plugin
 Summary:        Python 3 plugin for %{name}
 License:        BSD
-
 Requires:       %{name}-server%{?_isa} = %{version}-%{release}
-
 
 %description python-plugin
 This package lets you write Python 3 plugins for %{name}.
@@ -481,9 +452,7 @@ This package lets you write Python 3 plugins for %{name}.
 %package ruby-plugin
 Summary:        Ruby plugin for %{name}
 License:        BSD
-
 Requires:       %{name}-server%{?_isa} = %{version}-%{release}
-
 
 %description ruby-plugin
 This package lets you write Ruby plugins for %{name}.
@@ -496,11 +465,9 @@ This package lets you write Ruby plugins for %{name}.
 %package S3-plugin
 Summary:        Amazon S3 and Ceph plugin for %{name}
 License:        BSD
-
 Requires:       %{name}-python-plugin >= 1.22
 # XXX Should not need to add this.
 Requires:       python3-boto3
-
 
 %description S3-plugin
 This package lets you open disk images stored in Amazon S3
@@ -511,9 +478,7 @@ or Ceph using %{name}.
 %package ssh-plugin
 Summary:        SSH plugin for %{name}
 License:        BSD
-
 Requires:       %{name}-server%{?_isa} = %{version}-%{release}
-
 
 %description ssh-plugin
 This package contains SSH support for %{name}.
@@ -523,9 +488,7 @@ This package contains SSH support for %{name}.
 %package tcl-plugin
 Summary:        Tcl plugin for %{name}
 License:        BSD
-
 Requires:       %{name}-server%{?_isa} = %{version}-%{release}
-
 
 %description tcl-plugin
 This package lets you write Tcl plugins for %{name}.
@@ -535,7 +498,6 @@ This package lets you write Tcl plugins for %{name}.
 %package tmpdisk-plugin
 Summary:        Remote temporary filesystem disk plugin for %{name}
 License:        BSD
-
 Requires:       %{name}-server%{?_isa} = %{version}-%{release}
 # For mkfs and mke2fs (defaults).
 Requires:       util-linux, e2fsprogs
@@ -545,7 +507,6 @@ Suggests:       xfsprogs
 Suggests:       ntfsprogs, dosfstools
 %endif
 
-
 %description tmpdisk-plugin
 This package is a remote temporary filesystem disk plugin for %{name}.
 
@@ -554,9 +515,7 @@ This package is a remote temporary filesystem disk plugin for %{name}.
 %package torrent-plugin
 Summary:        BitTorrent plugin for %{name}
 License:        BSD
-
 Requires:       %{name}-server%{?_isa} = %{version}-%{release}
-
 
 %description torrent-plugin
 This package is a BitTorrent plugin for %{name}.
@@ -567,11 +526,9 @@ This package is a BitTorrent plugin for %{name}.
 %package vddk-plugin
 Summary:        VMware VDDK plugin for %{name}
 License:        BSD
-
 Requires:       %{name}-server%{?_isa} = %{version}-%{release}
 # https://bugzilla.redhat.com/show_bug.cgi?id=1931818
 Requires:       libxcrypt-compat
-
 
 %description vddk-plugin
 This package is a plugin for %{name} which connects to
@@ -582,7 +539,6 @@ VMware VDDK for accessing VMware disks and servers.
 %package basic-filters
 Summary:        Basic filters for %{name}
 License:        BSD
-
 Requires:       %{name}-server%{?_isa} = %{version}-%{release}
 Provides:       %{name}-blocksize-filter = %{version}-%{release}
 Provides:       %{name}-cache-filter = %{version}-%{release}
@@ -616,7 +572,6 @@ Provides:       %{name}-stats-filter = %{version}-%{release}
 Provides:       %{name}-swab-filter = %{version}-%{release}
 Provides:       %{name}-tls-fallback-filter = %{version}-%{release}
 Provides:       %{name}-truncate-filter = %{version}-%{release}
-
 
 %description basic-filters
 This package contains filters for %{name} which only depend on simple
@@ -692,9 +647,7 @@ nbdkit-truncate-filter     Truncate, expand, round up or round down size.
 %package ext2-filter
 Summary:        ext2, ext3 and ext4 filesystem support for %{name}
 License:        BSD
-
 Requires:       %{name}-server%{?_isa} = %{version}-%{release}
-
 
 %description ext2-filter
 This package contains ext2, ext3 and ext4 filesystem support for
@@ -705,9 +658,7 @@ This package contains ext2, ext3 and ext4 filesystem support for
 %package gzip-filter
 Summary:        GZip filter for %{name}
 License:        BSD
-
 Requires:       %{name}-server%{?_isa} = %{version}-%{release}
-
 
 %description gzip-filter
 This package is a gzip filter for %{name}.
@@ -716,12 +667,9 @@ This package is a gzip filter for %{name}.
 %package tar-filter
 Summary:        Tar archive filter for %{name}
 License:        BSD
-
 Requires:       %{name}-server%{?_isa} = %{version}-%{release}
 Requires:       tar
-
 Obsoletes:      %{name}-tar-plugin < 1.23.9-3
-
 
 %description tar-filter
 This package is a tar archive filter for %{name}.
@@ -730,9 +678,7 @@ This package is a tar archive filter for %{name}.
 %package xz-filter
 Summary:        XZ filter for %{name}
 License:        BSD
-
 Requires:       %{name}-server%{?_isa} = %{version}-%{release}
-
 
 %description xz-filter
 This package is the xz filter for %{name}.
@@ -741,10 +687,8 @@ This package is the xz filter for %{name}.
 %package devel
 Summary:        Development files and documentation for %{name}
 License:        BSD
-
 Requires:       %{name}-server%{?_isa} = %{version}-%{release}
 Requires:       pkgconfig
-
 
 %description devel
 This package contains development files and documentation
@@ -757,7 +701,6 @@ Summary:       Bash tab-completion for %{name}
 BuildArch:     noarch
 Requires:      bash-completion >= 2.0
 Requires:      %{name}-server = %{version}-%{release}
-
 
 %description bash-completion
 Install this package if you want intelligent bash tab-completion
@@ -907,11 +850,13 @@ export LIBGUESTFS_TRACE=1
 %{_sbindir}/nbdkit
 %dir %{_libdir}/%{name}
 %dir %{_libdir}/%{name}/plugins
+%{_libdir}/%{name}/plugins/nbdkit-null-plugin.so
 %dir %{_libdir}/%{name}/filters
 %{_mandir}/man1/nbdkit.1*
 %{_mandir}/man1/nbdkit-captive.1*
 %{_mandir}/man1/nbdkit-client.1*
 %{_mandir}/man1/nbdkit-loop.1*
+%{_mandir}/man1/nbdkit-null-plugin.1*
 %{_mandir}/man1/nbdkit-probing.1*
 %{_mandir}/man1/nbdkit-protocol.1*
 %{_mandir}/man1/nbdkit-service.1*
@@ -929,7 +874,6 @@ export LIBGUESTFS_TRACE=1
 %{_libdir}/%{name}/plugins/nbdkit-full-plugin.so
 %{_libdir}/%{name}/plugins/nbdkit-info-plugin.so
 %{_libdir}/%{name}/plugins/nbdkit-memory-plugin.so
-%{_libdir}/%{name}/plugins/nbdkit-null-plugin.so
 %{_libdir}/%{name}/plugins/nbdkit-ondemand-plugin.so
 %{_libdir}/%{name}/plugins/nbdkit-partitioning-plugin.so
 %{_libdir}/%{name}/plugins/nbdkit-pattern-plugin.so
@@ -945,7 +889,6 @@ export LIBGUESTFS_TRACE=1
 %{_mandir}/man1/nbdkit-full-plugin.1*
 %{_mandir}/man1/nbdkit-info-plugin.1*
 %{_mandir}/man1/nbdkit-memory-plugin.1*
-%{_mandir}/man1/nbdkit-null-plugin.1*
 %{_mandir}/man1/nbdkit-ondemand-plugin.1*
 %{_mandir}/man1/nbdkit-partitioning-plugin.1*
 %{_mandir}/man1/nbdkit-pattern-plugin.1*
@@ -1123,7 +1066,7 @@ export LIBGUESTFS_TRACE=1
 
 %ifarch x86_64
 %files vddk-plugin
-%doc README
+%doc README plugins/vddk/README.VDDK
 %license LICENSE
 %{_libdir}/%{name}/plugins/nbdkit-vddk-plugin.so
 %{_mandir}/man1/nbdkit-vddk-plugin.1*
@@ -1270,6 +1213,16 @@ export LIBGUESTFS_TRACE=1
 
 
 %changelog
+* Tue Nov 09 2021 Richard W.M. Jones <rjones@redhat.com> - 1.28.2-1
+- Move nbdkit-null-plugin to nbdkit-server package
+  resolves: rhbz#2021154
+- Add asynchronous support in nbdkit-vddk-plugin
+  resolves: rhbz#2018463
+- Rebase to new stable branch version 1.28.2
+  resolves: rhbz#2011709
+- Switch to xorriso (instead of genisoimage)
+- Distribute README.VDDK in nbdkit-vddk-plugin subpackage
+
 * Thu Aug 19 2021 Richard W.M. Jones <rjones@redhat.com> - 1.26.5-1
 - Rebase along stable branch to 1.26.5
   resolves: rhbz#1995327
