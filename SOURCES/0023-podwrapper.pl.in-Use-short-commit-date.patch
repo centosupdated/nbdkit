@@ -1,4 +1,4 @@
-From ece6d7e1a5827de17e86a20f7dae5f6f853d419b Mon Sep 17 00:00:00 2001
+From 83f7325a317b4a3d670f1288715af8854627b0f6 Mon Sep 17 00:00:00 2001
 From: Nir Soffer <nsoffer@redhat.com>
 Date: Mon, 8 Nov 2021 19:47:57 +0200
 Subject: [PATCH] podwrapper.pl.in: Use short commit date

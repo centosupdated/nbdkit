@@ -50,8 +50,8 @@ ExclusiveArch:  x86_64
 %global source_directory 1.28-stable
 
 Name:           nbdkit
-Version:        1.28.2
-Release:        1%{?dist}
+Version:        1.28.3
+Release:        2%{?dist}
 Summary:        NBD server
 
 License:        BSD
@@ -100,6 +100,11 @@ Patch0021:     0021-common-utils-vector-Rename-alloc-to-cap.patch
 Patch0022:     0022-common-utils-vector-Rename-size-to-len.patch
 Patch0023:     0023-podwrapper.pl.in-Use-short-commit-date.patch
 Patch0024:     0024-ocaml-Replace-noalloc-with-noalloc-annotation.patch
+Patch0025:     0025-vddk-Drop-obsolete-documentation-related-to-thread-m.patch
+Patch0026:     0026-Revert-podwrapper.pl.in-Use-short-commit-date.patch
+Patch0027:     0027-Fix-podwrapper.pl.in-Use-short-commit-date.patch
+Patch0028:     0028-scripts-Add-simple-script-for-automating-VDDK-disk-c.patch
+Patch0029:     0029-file-Fix-implementation-of-cache-none-for-writes.patch
 
 BuildRequires: make
 %if 0%{patches_touch_autotools}
@@ -1213,15 +1218,19 @@ export LIBGUESTFS_TRACE=1
 
 
 %changelog
-* Tue Nov 09 2021 Richard W.M. Jones <rjones@redhat.com> - 1.28.2-1
+* Wed Dec 08 2021 Richard W.M. Jones <rjones@redhat.com> - 1.28.3-2
+- Rebase to new stable branch version 1.28.3
+  resolves: rhbz#2011709
 - Move nbdkit-null-plugin to nbdkit-server package
   resolves: rhbz#2021154
 - Add asynchronous support in nbdkit-vddk-plugin
+- Drop obsolete documentation related to thread model in vddk plugin
   resolves: rhbz#2018463
-- Rebase to new stable branch version 1.28.2
-  resolves: rhbz#2011709
 - Switch to xorriso (instead of genisoimage)
 - Distribute README.VDDK in nbdkit-vddk-plugin subpackage
+- Fix nbdkit-cow-filter cow-block-size=4096
+- file: Fix implementation of cache=none for writes
+  resolves: rhbz#2029751
 
 * Thu Aug 19 2021 Richard W.M. Jones <rjones@redhat.com> - 1.26.5-1
 - Rebase along stable branch to 1.26.5

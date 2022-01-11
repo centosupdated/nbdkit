@@ -1,4 +1,4 @@
-From 6459704cc66f5fa0a2e6fc1e199458b77327fe52 Mon Sep 17 00:00:00 2001
+From 4cc4e2cfc6202d522b3c4282bbaedf3d47de16bb Mon Sep 17 00:00:00 2001
 From: Nir Soffer <nsoffer@redhat.com>
 Date: Fri, 5 Nov 2021 20:36:42 +0200
 Subject: [PATCH] common/utils/test-vector.c: Add vector benchmarks

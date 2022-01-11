@@ -1,4 +1,4 @@
-From a53a2234147543b04ee483aff7b9895c0d5082b5 Mon Sep 17 00:00:00 2001
+From 932679668fc44839727ae350a1c2e94b26bcfc0a Mon Sep 17 00:00:00 2001
 From: Nir Soffer <nsoffer@redhat.com>
 Date: Sat, 6 Nov 2021 00:03:11 +0200
 Subject: [PATCH] common/utils/vector: Rename `size` to `len`
@@ -139,7 +139,7 @@ index 81fe4ed0..1675d21c 100644
      return NULL;
    }
 diff --git a/common/regions/regions.h b/common/regions/regions.h
-index 13fc41e2..34a398cd 100644
+index 6dfd5d88..3d562316 100644
 --- a/common/regions/regions.h
 +++ b/common/regions/regions.h
 @@ -84,17 +84,17 @@ extern void free_regions (regions *regions)

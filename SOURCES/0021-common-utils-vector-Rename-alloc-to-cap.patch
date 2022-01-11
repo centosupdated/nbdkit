@@ -1,4 +1,4 @@
-From 304f180b61fa28421b9901d2173a280e633b55c2 Mon Sep 17 00:00:00 2001
+From a329cd90b350b17eac3227c0f30794015b710366 Mon Sep 17 00:00:00 2001
 From: Nir Soffer <nsoffer@redhat.com>
 Date: Fri, 5 Nov 2021 22:59:38 +0200
 Subject: [PATCH] common/utils/vector: Rename `alloc` to `cap`
