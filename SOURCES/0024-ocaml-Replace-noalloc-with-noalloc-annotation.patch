@@ -1,4 +1,4 @@
-From 8e5248fda608adbce5b86d938855294001276906 Mon Sep 17 00:00:00 2001
+From ca7dbd9c37b3b80ee33e3dae7a29c122f5b5d2ff Mon Sep 17 00:00:00 2001
 From: "Richard W.M. Jones" <rjones@redhat.com>
 Date: Tue, 9 Nov 2021 09:07:42 +0000
 Subject: [PATCH] ocaml: Replace "noalloc" with [@@noalloc] annotation
@@ -9,9 +9,9 @@ minimum version was 4.02.2.
 (cherry picked from commit d15dd73845065cc9ca04aa785e2be994f76bf832)
 ---
  README                                |  2 +-
- plugins/ocaml/NBDKit.ml               | 18 +++++++++---------
+ plugins/ocaml/NBDKit.ml               | 16 ++++++++--------
  plugins/ocaml/nbdkit-ocaml-plugin.pod |  5 +----
- 3 files changed, 11 insertions(+), 14 deletions(-)
+ 3 files changed, 10 insertions(+), 13 deletions(-)
 
 diff --git a/README b/README
 index b001620c..160856b6 100644
@@ -27,10 +27,10 @@ index b001620c..160856b6 100644
  For the Tcl plugin:
  
 diff --git a/plugins/ocaml/NBDKit.ml b/plugins/ocaml/NBDKit.ml
-index ecdc00c1..c9ce31b5 100644
+index 75823ba5..4d45cc0c 100644
 --- a/plugins/ocaml/NBDKit.ml
 +++ b/plugins/ocaml/NBDKit.ml
-@@ -152,13 +152,13 @@ let default_callbacks = {
+@@ -152,11 +152,11 @@ let default_callbacks = {
    export_description = None;
  }
  
@@ -45,11 +45,8 @@ index ecdc00c1..c9ce31b5 100644
 +external set_description : string -> unit = "ocaml_nbdkit_set_description" [@@noalloc]
 +external set_config_help : string -> unit = "ocaml_nbdkit_set_config_help" [@@noalloc]
  
--external set_field : string -> 'a -> unit = "ocaml_nbdkit_set_field" "noalloc"
-+external set_field : string -> 'a -> unit = "ocaml_nbdkit_set_field" [@@noalloc]
+ external set_field : string -> 'a -> unit = "ocaml_nbdkit_set_field"
  
- let register_plugin plugin =
-   (* Check the required fields have been set by the caller. *)
 @@ -220,7 +220,7 @@ let register_plugin plugin =
  
  (* Bindings to nbdkit server functions. *)

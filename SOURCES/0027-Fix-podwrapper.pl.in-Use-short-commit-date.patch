@@ -1,4 +1,4 @@
-From fb7749b3497a7aaf1b00e975af166af029209c01 Mon Sep 17 00:00:00 2001
+From 38948544e6e12091506b658ab10ff1b0a5bf36b5 Mon Sep 17 00:00:00 2001
 From: Eric Blake <eblake@redhat.com>
 Date: Tue, 30 Nov 2021 12:42:01 -0600
 Subject: [PATCH] Fix "podwrapper.pl.in: Use short commit date"

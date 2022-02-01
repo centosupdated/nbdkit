@@ -1,4 +1,4 @@
-From 53622e928682d08acafb27ce973a654ef7814c4d Mon Sep 17 00:00:00 2001
+From b6e9c0ad8d498d5f50ca0aa4f05530709349adea Mon Sep 17 00:00:00 2001
 From: "Richard W.M. Jones" <rjones@redhat.com>
 Date: Wed, 27 Oct 2021 11:57:35 +0100
 Subject: [PATCH] vddk: Add read, write and wait asynchronous functions

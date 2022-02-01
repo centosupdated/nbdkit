@@ -1,4 +1,4 @@
-From b235076a7df96253aa41a7859c3ba54386bd3fef Mon Sep 17 00:00:00 2001
+From 9678df33ecb45f7943acf3e485efed061ea4b856 Mon Sep 17 00:00:00 2001
 From: "Richard W.M. Jones" <rjones@redhat.com>
 Date: Sat, 20 Nov 2021 17:50:25 +0000
 Subject: [PATCH] Revert "podwrapper.pl.in: Use short commit date"

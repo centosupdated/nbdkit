@@ -19,7 +19,8 @@
 %global have_ocaml 1
 %endif
 
-# Architectures where the complete test suite must pass.
+# Architectures where we run the complete test suite including
+# the libguestfs tests.
 #
 # On all other architectures, a simpler test suite must pass.  This
 # omits any tests that run full qemu, since running qemu under TCG is
@@ -50,8 +51,8 @@ ExclusiveArch:  x86_64
 %global source_directory 1.28-stable
 
 Name:           nbdkit
-Version:        1.28.3
-Release:        2%{?dist}
+Version:        1.28.4
+Release:        1%{?dist}
 Summary:        NBD server
 
 License:        BSD
@@ -111,9 +112,6 @@ BuildRequires: make
 BuildRequires:  autoconf, automake, libtool
 %endif
 
-%ifnarch %{complete_test_arches}
-BuildRequires:  autoconf, automake, libtool
-%endif
 BuildRequires:  gcc, gcc-c++
 BuildRequires:  %{_bindir}/pod2man
 BuildRequires:  gnutls-devel
@@ -721,13 +719,6 @@ for %{name}.
 autoreconf -i
 %endif
 
-%ifnarch %{complete_test_arches}
-# Simplify the test suite so it doesn't require qemu.
-sed -i -e 's/^LIBGUESTFS_TESTS/xLIBGUESTFS_TESTS/' tests/Makefile.am
-sed -i -e '/^if HAVE_GUESTFISH/,/^endif HAVE_GUESTFISH/d' tests/Makefile.am
-autoreconf -i
-%endif
-
 
 %build
 # Golang bindings are not enabled in the build since they don't
@@ -757,6 +748,11 @@ export PYTHON=%{__python3}
     --with-libguestfs \
 %else
     --without-libguestfs \
+%endif
+%ifarch %{complete_test_arches}
+    --enable-libguestfs-tests \
+%else
+    --disable-libguestfs-tests \
 %endif
     --with-tls-priority=@NBDKIT,SYSTEM
 
@@ -1218,8 +1214,8 @@ export LIBGUESTFS_TRACE=1
 
 
 %changelog
-* Wed Dec 08 2021 Richard W.M. Jones <rjones@redhat.com> - 1.28.3-2
-- Rebase to new stable branch version 1.28.3
+* Tue Jan 04 2022 Richard W.M. Jones <rjones@redhat.com> - 1.28.4-1
+- Rebase to new stable branch version 1.28.4
   resolves: rhbz#2011709
 - Move nbdkit-null-plugin to nbdkit-server package
   resolves: rhbz#2021154

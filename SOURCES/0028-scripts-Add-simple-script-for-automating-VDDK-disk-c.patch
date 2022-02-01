@@ -1,4 +1,4 @@
-From 599f64f5885cf546f85e6c28d98b0444c18ad1fa Mon Sep 17 00:00:00 2001
+From f8d649063edb9744c98aca17c6c82e5fce0a4be7 Mon Sep 17 00:00:00 2001
 From: "Richard W.M. Jones" <rjones@redhat.com>
 Date: Tue, 30 Nov 2021 17:56:02 +0000
 Subject: [PATCH] scripts: Add simple script for automating VDDK disk
@@ -42,10 +42,10 @@ index 49f5d91c..6df5eba0 100644
  if !ENABLE_LIBFUZZER
  # NB: This is not the real nbdkit binary.  It's a wrapper that allows
 diff --git a/configure.ac b/configure.ac
-index 19514ef6..8a86326e 100644
+index 263714f0..60e7cce2 100644
 --- a/configure.ac
 +++ b/configure.ac
-@@ -1253,6 +1253,8 @@ dnl Produce output files.
+@@ -1249,6 +1249,8 @@ dnl Produce output files.
  AC_CONFIG_HEADERS([config.h])
  AC_CONFIG_FILES([podwrapper.pl],
                  [chmod +x,-w podwrapper.pl])

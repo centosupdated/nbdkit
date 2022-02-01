@@ -1,4 +1,4 @@
-From 4cc4e2cfc6202d522b3c4282bbaedf3d47de16bb Mon Sep 17 00:00:00 2001
+From 0106334335271ad35e1be041492f2e9795a97a60 Mon Sep 17 00:00:00 2001
 From: Nir Soffer <nsoffer@redhat.com>
 Date: Fri, 5 Nov 2021 20:36:42 +0200
 Subject: [PATCH] common/utils/test-vector.c: Add vector benchmarks
@@ -70,10 +70,10 @@ index a04325be..b001620c 100644
  =================
  
 diff --git a/common/utils/Makefile.am b/common/utils/Makefile.am
-index 14e9dfc4..55415535 100644
+index c33811fc..b2f08cb4 100644
 --- a/common/utils/Makefile.am
 +++ b/common/utils/Makefile.am
-@@ -100,6 +100,9 @@ test_quotes_SOURCES = test-quotes.c quote.c utils.h
+@@ -101,6 +101,9 @@ test_quotes_SOURCES = test-quotes.c quote.c utils.h
  test_quotes_CPPFLAGS = -I$(srcdir)
  test_quotes_CFLAGS = $(WARNINGS_CFLAGS)
  

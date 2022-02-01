@@ -1,4 +1,4 @@
-From 6e85906311377b845f299d3a570e23db2809529c Mon Sep 17 00:00:00 2001
+From a18e18b3a50476a5364b32dd62d162a641fd0fd8 Mon Sep 17 00:00:00 2001
 From: "Richard W.M. Jones" <rjones@redhat.com>
 Date: Sat, 27 Nov 2021 16:44:41 +0000
 Subject: [PATCH] vddk: Drop obsolete documentation related to thread model
