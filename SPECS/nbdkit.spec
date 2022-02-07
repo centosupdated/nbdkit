@@ -19,7 +19,7 @@
 
 # If the test suite is broken on a particular architecture, document
 # it as a bug and add it to this list.
-%global broken_test_arches aarch64
+%global broken_test_arches NONE
 
 %if 0%{?rhel} == 7
 # On RHEL 7, nothing in the virt stack is shipped on aarch64 and
@@ -40,7 +40,7 @@ ExclusiveArch:  x86_64
 
 Name:           nbdkit
 Version:        1.24.0
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        NBD server
 
 License:        BSD
@@ -68,7 +68,7 @@ Source3:        copy-patches.sh
 Patch0001:     0001-cache-cow-Fix-data-corruption-in-zero-and-trim-on-un.patch
 Patch0002:     0002-server-CVE-2021-3716-reset-structured-replies-on-sta.patch
 Patch0003:     0003-server-reset-meta-context-replies-on-starttls.patch
-
+Patch0004:     0004-cow-Fix-for-qemu-6.1-which-requires-backing-format.patch
 
 %if 0%{patches_touch_autotools}
 BuildRequires:  autoconf, automake, libtool
@@ -1238,6 +1238,10 @@ export LIBGUESTFS_TRACE=1
 
 
 %changelog
+* Wed Jan 26 2022 Richard W.M. Jones <rjones@redhat.com> - 1.24.0-4
+- Fix build on RHEL 8.6 with qemu >= 6.1
+  resolves: rhbz#2045945
+
 * Mon Sep 06 2021 Richard W.M. Jones <rjones@redhat.com> - 1.24.0-3
 - Fix CVE-2021-3716 NBD_OPT_STRUCTURED_REPLY injection on STARTTLS
   resolves: rhbz#1994915
