@@ -1,4 +1,4 @@
-From 58f10b380d63b061b71ad0b3e8462e9ef7f1d49a Mon Sep 17 00:00:00 2001
+From e544d86c797edec613673c7272f8d4f8b05d87f8 Mon Sep 17 00:00:00 2001
 From: Nir Soffer <nsoffer@redhat.com>
 Date: Fri, 5 Nov 2021 22:16:26 +0200
 Subject: [PATCH] common/urils/vector.c: Optimize vector append

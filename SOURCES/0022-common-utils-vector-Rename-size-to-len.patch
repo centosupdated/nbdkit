@@ -1,4 +1,4 @@
-From e06b90e7609a1f107d4e21467e84a300666e2d91 Mon Sep 17 00:00:00 2001
+From 1674e453d5652018c989059ea19eb79bed7e12c8 Mon Sep 17 00:00:00 2001
 From: Nir Soffer <nsoffer@redhat.com>
 Date: Sat, 6 Nov 2021 00:03:11 +0200
 Subject: [PATCH] common/utils/vector: Rename `size` to `len`
@@ -1688,7 +1688,7 @@ index 5fd8308f..225258de 100644
      write_pidfile ();
      top->after_fork (top);
 diff --git a/server/sockets.c b/server/sockets.c
-index 95fce484..f13f8600 100644
+index 18b68f0a..15a26f69 100644
 --- a/server/sockets.c
 +++ b/server/sockets.c
 @@ -246,14 +246,14 @@ bind_tcpip_socket (sockets *socks)

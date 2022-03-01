@@ -1,4 +1,4 @@
-From 7ae399e41e20b7684f475d67311f4ed02039374a Mon Sep 17 00:00:00 2001
+From 342efed6bb9f8f0c8d2cb4aa2b09da64ed2e7ed4 Mon Sep 17 00:00:00 2001
 From: "Richard W.M. Jones" <rjones@redhat.com>
 Date: Sat, 30 Oct 2021 08:34:28 +0100
 Subject: [PATCH] vddk: Remove some whitespace from a couple of functions

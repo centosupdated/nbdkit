@@ -51,7 +51,7 @@ ExclusiveArch:  x86_64
 %global source_directory 1.28-stable
 
 Name:           nbdkit
-Version:        1.28.4
+Version:        1.28.5
 Release:        1%{?dist}
 Summary:        NBD server
 
@@ -106,6 +106,12 @@ Patch0026:     0026-Revert-podwrapper.pl.in-Use-short-commit-date.patch
 Patch0027:     0027-Fix-podwrapper.pl.in-Use-short-commit-date.patch
 Patch0028:     0028-scripts-Add-simple-script-for-automating-VDDK-disk-c.patch
 Patch0029:     0029-file-Fix-implementation-of-cache-none-for-writes.patch
+Patch0030:     0030-tests-Add-configure-disable-libguestfs-tests-flag.patch
+Patch0031:     0031-vddk-Implement-VMDK-creation.patch
+Patch0032:     0032-vddk-Fix-documentation-of-new-create-flag.patch
+Patch0033:     0033-vddk-Allow-create-hwversion-to-be-specified-as-a-num.patch
+Patch0034:     0034-tests-Fix-VDDK-tests.patch
+Patch0035:     0035-server-sockets-get-rid-of-AI_ADDRCONFIG.patch
 
 BuildRequires: make
 %if 0%{patches_touch_autotools}
@@ -816,11 +822,12 @@ skip_test tests/test-cache-max-size.sh
 # https://www.redhat.com/archives/libguestfs/2020-March/msg00191.html
 skip_test tests/test-nbd-tls.sh tests/test-nbd-tls-psk.sh
 
-# This test fails on RHEL 9 & aarch64 with the error:
+# This test fails on RHEL 9 aarch64 & ppc64le with the error:
 # nbdkit: error: allocator=malloc: mlock: Cannot allocate memory
 # It could be the mlock limit on the builder is too low.
+# https://bugzilla.redhat.com/show_bug.cgi?id=2044432
 %if 0%{?rhel}
-%ifarch aarch64
+%ifarch aarch64 %{power64}
 skip_test tests/test-memory-allocator-malloc-mlock.sh
 %endif
 %endif
@@ -1214,8 +1221,8 @@ export LIBGUESTFS_TRACE=1
 
 
 %changelog
-* Tue Jan 04 2022 Richard W.M. Jones <rjones@redhat.com> - 1.28.4-1
-- Rebase to new stable branch version 1.28.4
+* Mon Jan 24 2022 Richard W.M. Jones <rjones@redhat.com> - 1.28.5-1
+- Rebase to new stable branch version 1.28.5
   resolves: rhbz#2011709
 - Move nbdkit-null-plugin to nbdkit-server package
   resolves: rhbz#2021154
@@ -1227,6 +1234,7 @@ export LIBGUESTFS_TRACE=1
 - Fix nbdkit-cow-filter cow-block-size=4096
 - file: Fix implementation of cache=none for writes
   resolves: rhbz#2029751
+- vddk: Implement VMDK creation
 
 * Thu Aug 19 2021 Richard W.M. Jones <rjones@redhat.com> - 1.26.5-1
 - Rebase along stable branch to 1.26.5
