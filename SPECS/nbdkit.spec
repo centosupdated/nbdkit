@@ -1,6 +1,9 @@
+%undefine _package_note_flags
 %global _hardened_build 1
 
 %ifarch %{kernel_arches}
+# ppc64le broken in rawhide:
+# https://bugzilla.redhat.com/show_bug.cgi?id=2006709
 # riscv64 tests fail with
 # qemu-system-riscv64: invalid accelerator kvm
 # qemu-system-riscv64: falling back to tcg
@@ -8,7 +11,7 @@
 # This seems to require changes in libguestfs and/or qemu to support
 # -cpu max or -cpu virt.
 # s390x builders can't run libguestfs
-%ifnarch riscv64 s390 s390x
+%ifnarch %{power64} riscv64 s390 s390x
 %global have_libguestfs 1
 %endif
 %endif
@@ -29,8 +32,6 @@
 
 # If the test suite is broken on a particular architecture, document
 # it as a bug and add it to this list.
-#
-# armv7, aarch64: https://bugzilla.redhat.com/show_bug.cgi?id=1893892
 %global broken_test_arches NONE
 
 %if 0%{?rhel} == 7
@@ -48,10 +49,10 @@ ExclusiveArch:  x86_64
 %global patches_touch_autotools 1
 
 # The source directory.
-%global source_directory 1.28-stable
+%global source_directory 1.30-stable
 
 Name:           nbdkit
-Version:        1.28.5
+Version:        1.30.8
 Release:        1%{?dist}
 Summary:        NBD server
 
@@ -74,44 +75,37 @@ Source2:        libguestfs.keyring
 Source3:        copy-patches.sh
 
 # Patches come from the upstream repository:
-# https://gitlab.com/nbdkit/nbdkit/-/commits/rhel-9.0/
+# https://gitlab.com/nbdkit/nbdkit/-/commits/rhel-9.1/
 
 # Patches.
-Patch0001:     0001-vddk-Refactor-how-D-vddk.stats-1-is-collected.patch
-Patch0002:     0002-vddk-Extend-D-vddk.stats-1-to-show-number-of-calls-a.patch
-Patch0003:     0003-vddk-Simplify-and-consolidate-VDDK_CALL_START-END-ma.patch
-Patch0004:     0004-vddk-Document-troubleshooting-performance-problems.patch
-Patch0005:     0005-vddk-Include-VDDK-major-library-version-in-dump-plug.patch
-Patch0006:     0006-vddk-Add-logical-and-physical-sector-size-to-D-vddk..patch
-Patch0007:     0007-vddk-Fix-typo-in-debug-message.patch
-Patch0008:     0008-vddk-Only-print-vddk_library_version-when-we-managed.patch
-Patch0009:     0009-vddk-Print-one-line-in-dump-plugin-output-for-each-V.patch
-Patch0010:     0010-vddk-Move-minimum-version-to-VDDK-6.5.patch
-Patch0011:     0011-vddk-Add-read-write-and-wait-asynchronous-functions.patch
-Patch0012:     0012-vddk-Start-to-split-VDDK-over-several-files.patch
-Patch0013:     0013-vddk-Refactor-D-vddk.stats-1-into-a-new-file.patch
-Patch0014:     0014-vddk-Implement-parallel-thread-model.patch
-Patch0015:     0015-vddk-Assume-that-VixDiskLib_Flush-is-available.patch
-Patch0016:     0016-vddk-Simplify-detection-of-VDDK-symbols-and-baseline.patch
-Patch0017:     0017-vddk-Remove-some-whitespace-from-a-couple-of-functio.patch
-Patch0018:     0018-vddk-Move-config-debug-error-and-utility-functions-a.patch
-Patch0019:     0019-common-utils-test-vector.c-Add-vector-benchmarks.patch
-Patch0020:     0020-common-urils-vector.c-Optimize-vector-append.patch
-Patch0021:     0021-common-utils-vector-Rename-alloc-to-cap.patch
-Patch0022:     0022-common-utils-vector-Rename-size-to-len.patch
-Patch0023:     0023-podwrapper.pl.in-Use-short-commit-date.patch
-Patch0024:     0024-ocaml-Replace-noalloc-with-noalloc-annotation.patch
-Patch0025:     0025-vddk-Drop-obsolete-documentation-related-to-thread-m.patch
-Patch0026:     0026-Revert-podwrapper.pl.in-Use-short-commit-date.patch
-Patch0027:     0027-Fix-podwrapper.pl.in-Use-short-commit-date.patch
-Patch0028:     0028-scripts-Add-simple-script-for-automating-VDDK-disk-c.patch
-Patch0029:     0029-file-Fix-implementation-of-cache-none-for-writes.patch
-Patch0030:     0030-tests-Add-configure-disable-libguestfs-tests-flag.patch
-Patch0031:     0031-vddk-Implement-VMDK-creation.patch
-Patch0032:     0032-vddk-Fix-documentation-of-new-create-flag.patch
-Patch0033:     0033-vddk-Allow-create-hwversion-to-be-specified-as-a-num.patch
-Patch0034:     0034-tests-Fix-VDDK-tests.patch
-Patch0035:     0035-server-sockets-get-rid-of-AI_ADDRCONFIG.patch
+Patch0001:     0001-ssh-Allow-the-remote-file-to-be-created.patch
+Patch0002:     0002-readahead-Rewrite-this-filter-so-it-prefetches-using.patch
+Patch0003:     0003-readahead-Fix-test.patch
+Patch0004:     0004-New-filter-luks.patch
+Patch0005:     0005-luks-Disable-filter-with-old-GnuTLS-in-Debian-10.patch
+Patch0006:     0006-luks-Various-fixes-for-Clang.patch
+Patch0007:     0007-luks-Link-with-libcompat-on-Windows.patch
+Patch0008:     0008-luks-Refactor-the-filter.patch
+Patch0009:     0009-tests-luks-Reduce-time-taken-to-run-these-tests.patch
+Patch0010:     0010-Add-nbdkit.parse_size-Python-function.patch
+Patch0011:     0011-cache-Fix-cross-reference-nbdkit-readahead-filter.patch
+Patch0012:     0012-curl-Don-t-document-curl-plugin-readahead-filter.patch
+Patch0013:     0013-New-filter-scan.patch
+Patch0014:     0014-scan-Remove-condition-variable.patch
+Patch0015:     0015-scan-Small-typographical-fix-in-manual.patch
+Patch0016:     0016-ssh-Don-t-reference-readahead-or-scan-filters-from-t.patch
+Patch0017:     0017-scan-Fix-bound-so-we-don-t-try-to-prefetch-beyond-en.patch
+Patch0018:     0018-tests-Add-a-regression-test-for-LUKS-zeroing-crash.patch
+Patch0019:     0019-rate-Allow-burstiness-to-be-controlled.patch
+Patch0020:     0020-luks-Check-return-values-from-malloc-more-carefully.patch
+Patch0021:     0021-luks-Avoid-potential-overflow-when-computing-key-mat.patch
+Patch0022:     0022-luks-Avoid-memory-leak-on-error-path.patch
+Patch0023:     0023-tests-Hoist-some-EXTRA_DIST-out-of-automake-conditio.patch
+
+# For automatic RPM Provides generation.
+# See: https://rpm-software-management.github.io/rpm/manual/dependency_generators.html
+Source4:        nbdkit.attr
+Source5:        nbdkit-find-provides
 
 BuildRequires: make
 %if 0%{patches_touch_autotools}
@@ -150,9 +144,7 @@ BuildRequires:  python3-boto3
 %endif
 %if !0%{?rhel}
 %if 0%{?have_ocaml}
-# Requires OCaml 4.02.2 which contains fix for
-# http://caml.inria.fr/mantis/view.php?id=6693
-BuildRequires:  ocaml >= 4.02.2
+BuildRequires:  ocaml >= 4.03
 BuildRequires:  ocaml-ocamldoc
 %endif
 BuildRequires:  ruby-devel
@@ -184,6 +176,11 @@ BuildRequires:  %{_bindir}/socat
 BuildRequires:  %{_sbindir}/ss
 BuildRequires:  %{_bindir}/stat
 BuildRequires:  %{_bindir}/ssh-keygen
+
+# This package has RPM rules that create the automatic Provides: for
+# nbdkit plugins and filters.  This means nbdkit build depends on
+# itself, but it's a simple noarch package so easy to install.
+BuildRequires:  nbdkit-srpm-macros >= 1.30.0
 
 # nbdkit is a metapackage pulling the server and a useful subset
 # of the plugins and filters.
@@ -226,7 +223,6 @@ reading the nbdkit(1) and nbdkit-plugin(3) manual pages.
 %package server
 Summary:        The %{name} server
 License:        BSD
-Provides:       %{name}-null-plugin = %{version}-%{release}
 
 %description server
 This package contains the %{name} server with only the null plugin
@@ -239,21 +235,6 @@ the metapackage "nbdkit".
 Summary:        Basic plugins for %{name}
 License:        BSD
 Requires:       %{name}-server%{?_isa} = %{version}-%{release}
-Provides:       %{name}-data-plugin = %{version}-%{release}
-Provides:       %{name}-eval-plugin = %{version}-%{release}
-Provides:       %{name}-file-plugin = %{version}-%{release}
-Provides:       %{name}-floppy-plugin = %{version}-%{release}
-Provides:       %{name}-full-plugin = %{version}-%{release}
-Provides:       %{name}-info-plugin = %{version}-%{release}
-Provides:       %{name}-memory-plugin = %{version}-%{release}
-Provides:       %{name}-ondemand-plugin = %{version}-%{release}
-Provides:       %{name}-pattern-plugin = %{version}-%{release}
-Provides:       %{name}-partitioning-plugin = %{version}-%{release}
-Provides:       %{name}-random-plugin = %{version}-%{release}
-Provides:       %{name}-sh-plugin = %{version}-%{release}
-Provides:       %{name}-sparse-random-plugin = %{version}-%{release}
-Provides:       %{name}-split-plugin = %{version}-%{release}
-Provides:       %{name}-zero-plugin = %{version}-%{release}
 
 
 %description basic-plugins
@@ -549,38 +530,6 @@ VMware VDDK for accessing VMware disks and servers.
 Summary:        Basic filters for %{name}
 License:        BSD
 Requires:       %{name}-server%{?_isa} = %{version}-%{release}
-Provides:       %{name}-blocksize-filter = %{version}-%{release}
-Provides:       %{name}-cache-filter = %{version}-%{release}
-Provides:       %{name}-cacheextents-filter = %{version}-%{release}
-Provides:       %{name}-checkwrite-filter = %{version}-%{release}
-Provides:       %{name}-cow-filter = %{version}-%{release}
-Provides:       %{name}-ddrescue-filter = %{version}-%{release}
-Provides:       %{name}-delay-filter = %{version}-%{release}
-Provides:       %{name}-error-filter = %{version}-%{release}
-Provides:       %{name}-exitlast-filter = %{version}-%{release}
-Provides:       %{name}-exitwhen-filter = %{version}-%{release}
-Provides:       %{name}-exportname-filter = %{version}-%{release}
-Provides:       %{name}-extentlist-filter = %{version}-%{release}
-Provides:       %{name}-fua-filter = %{version}-%{release}
-Provides:       %{name}-ip-filter = %{version}-%{release}
-Provides:       %{name}-limit-filter = %{version}-%{release}
-Provides:       %{name}-log-filter = %{version}-%{release}
-Provides:       %{name}-multi-conn-filter = %{version}-%{release}
-Provides:       %{name}-nocache-filter = %{version}-%{release}
-Provides:       %{name}-noextents-filter = %{version}-%{release}
-Provides:       %{name}-nofilter-filter = %{version}-%{release}
-Provides:       %{name}-noparallel-filter = %{version}-%{release}
-Provides:       %{name}-nozero-filter = %{version}-%{release}
-Provides:       %{name}-offset-filter = %{version}-%{release}
-Provides:       %{name}-partition-filter = %{version}-%{release}
-Provides:       %{name}-pause-filter = %{version}-%{release}
-Provides:       %{name}-rate-filter = %{version}-%{release}
-Provides:       %{name}-readahead-filter = %{version}-%{release}
-Provides:       %{name}-retry-filter = %{version}-%{release}
-Provides:       %{name}-stats-filter = %{version}-%{release}
-Provides:       %{name}-swab-filter = %{version}-%{release}
-Provides:       %{name}-tls-fallback-filter = %{version}-%{release}
-Provides:       %{name}-truncate-filter = %{version}-%{release}
 
 %description basic-filters
 This package contains filters for %{name} which only depend on simple
@@ -588,6 +537,8 @@ C libraries: glibc, gnutls.  Other filters for nbdkit with more
 complex dependencies are packaged separately.
 
 nbdkit-blocksize-filter    Adjust block size of requests sent to plugins.
+
+nbdkit-blocksize-policy-filter  Set block size constraints and policy.
 
 nbdkit-cache-filter        Server-side cache.
 
@@ -619,6 +570,8 @@ nbdkit-limit-filter        Limit nr clients that can connect concurrently.
 
 nbdkit-log-filter          Log all transactions to a file.
 
+nbdkit-luks-filter         Read and write LUKS-encrypted disks.
+
 nbdkit-multi-conn-filter   Enable, emulate or disable multi-conn.
 
 nbdkit-nocache-filter      Disable cache requests in the underlying plugin.
@@ -637,11 +590,17 @@ nbdkit-partition-filter    Serve a single partition.
 
 nbdkit-pause-filter        Pause NBD requests.
 
+nbdkit-protect-filter      Write-protect parts of a plugin.
+
 nbdkit-rate-filter         Limit bandwidth by connection or server.
 
 nbdkit-readahead-filter    Prefetch data when reading sequentially.
 
 nbdkit-retry-filter        Reopen connection on error.
+
+nbdkit-retry-request-filter Retry single requests on error.
+
+nbdkit-scan-filter         Prefetch data ahead of sequential reads.
 
 nbdkit-stats-filter        Display statistics about operations.
 
@@ -705,8 +664,19 @@ for %{name}.  Install this package if you want to develop
 plugins for %{name}.
 
 
+%package srpm-macros
+Summary:       RPM Provides rules for %{name} plugins and filters
+License:       BSD
+BuildArch:     noarch
+
+%description srpm-macros
+This package contains RPM rules that create the automatic Provides:
+for %{name} plugins and filters found in the plugins directory.
+
+
 %package bash-completion
 Summary:       Bash tab-completion for %{name}
+License:       BSD
 BuildArch:     noarch
 Requires:      bash-completion >= 2.0
 Requires:      %{name}-server = %{version}-%{release}
@@ -779,10 +749,6 @@ find $RPM_BUILD_ROOT -name '*.la' -delete
 # rust plugin is built.  Delete it if this happens.
 rm -f $RPM_BUILD_ROOT%{_mandir}/man3/nbdkit-rust-plugin.3*
 
-# Remove the streaming plugin (deprecated upstream).
-rm $RPM_BUILD_ROOT%{_libdir}/%{name}/plugins/nbdkit-streaming-plugin.so
-rm $RPM_BUILD_ROOT%{_mandir}/man1/nbdkit-streaming-plugin.1*
-
 %if 0%{?rhel}
 # In RHEL, remove some plugins we cannot --disable.
 for f in cc cdi torrent; do
@@ -792,6 +758,11 @@ done
 rm -f $RPM_BUILD_ROOT%{_libdir}/%{name}/plugins/nbdkit-S3-plugin
 rm -f $RPM_BUILD_ROOT%{_mandir}/man1/nbdkit-S3-plugin.1*
 %endif
+
+# Install RPM dependency generator.
+mkdir -p $RPM_BUILD_ROOT%{_rpmconfigdir}/fileattrs/
+install -m 0644 %{SOURCE4} $RPM_BUILD_ROOT%{_rpmconfigdir}/fileattrs/
+install -m 0755 %{SOURCE5} $RPM_BUILD_ROOT%{_rpmconfigdir}/
 
 
 %check
@@ -1085,6 +1056,7 @@ export LIBGUESTFS_TRACE=1
 %doc README
 %license LICENSE
 %{_libdir}/%{name}/filters/nbdkit-blocksize-filter.so
+%{_libdir}/%{name}/filters/nbdkit-blocksize-policy-filter.so
 %{_libdir}/%{name}/filters/nbdkit-cache-filter.so
 %{_libdir}/%{name}/filters/nbdkit-cacheextents-filter.so
 %{_libdir}/%{name}/filters/nbdkit-checkwrite-filter.so
@@ -1100,6 +1072,7 @@ export LIBGUESTFS_TRACE=1
 %{_libdir}/%{name}/filters/nbdkit-ip-filter.so
 %{_libdir}/%{name}/filters/nbdkit-limit-filter.so
 %{_libdir}/%{name}/filters/nbdkit-log-filter.so
+%{_libdir}/%{name}/filters/nbdkit-luks-filter.so
 %{_libdir}/%{name}/filters/nbdkit-multi-conn-filter.so
 %{_libdir}/%{name}/filters/nbdkit-nocache-filter.so
 %{_libdir}/%{name}/filters/nbdkit-noextents-filter.so
@@ -1109,14 +1082,18 @@ export LIBGUESTFS_TRACE=1
 %{_libdir}/%{name}/filters/nbdkit-offset-filter.so
 %{_libdir}/%{name}/filters/nbdkit-partition-filter.so
 %{_libdir}/%{name}/filters/nbdkit-pause-filter.so
+%{_libdir}/%{name}/filters/nbdkit-protect-filter.so
 %{_libdir}/%{name}/filters/nbdkit-rate-filter.so
 %{_libdir}/%{name}/filters/nbdkit-readahead-filter.so
 %{_libdir}/%{name}/filters/nbdkit-retry-filter.so
+%{_libdir}/%{name}/filters/nbdkit-retry-request-filter.so
+%{_libdir}/%{name}/filters/nbdkit-scan-filter.so
 %{_libdir}/%{name}/filters/nbdkit-stats-filter.so
 %{_libdir}/%{name}/filters/nbdkit-swab-filter.so
 %{_libdir}/%{name}/filters/nbdkit-tls-fallback-filter.so
 %{_libdir}/%{name}/filters/nbdkit-truncate-filter.so
 %{_mandir}/man1/nbdkit-blocksize-filter.1*
+%{_mandir}/man1/nbdkit-blocksize-policy-filter.1*
 %{_mandir}/man1/nbdkit-cache-filter.1*
 %{_mandir}/man1/nbdkit-cacheextents-filter.1*
 %{_mandir}/man1/nbdkit-checkwrite-filter.1*
@@ -1132,6 +1109,7 @@ export LIBGUESTFS_TRACE=1
 %{_mandir}/man1/nbdkit-ip-filter.1*
 %{_mandir}/man1/nbdkit-limit-filter.1*
 %{_mandir}/man1/nbdkit-log-filter.1*
+%{_mandir}/man1/nbdkit-luks-filter.1*
 %{_mandir}/man1/nbdkit-multi-conn-filter.1*
 %{_mandir}/man1/nbdkit-nocache-filter.1*
 %{_mandir}/man1/nbdkit-noextents-filter.1*
@@ -1141,9 +1119,12 @@ export LIBGUESTFS_TRACE=1
 %{_mandir}/man1/nbdkit-offset-filter.1*
 %{_mandir}/man1/nbdkit-partition-filter.1*
 %{_mandir}/man1/nbdkit-pause-filter.1*
+%{_mandir}/man1/nbdkit-protect-filter.1*
 %{_mandir}/man1/nbdkit-rate-filter.1*
 %{_mandir}/man1/nbdkit-readahead-filter.1*
 %{_mandir}/man1/nbdkit-retry-filter.1*
+%{_mandir}/man1/nbdkit-retry-request-filter.1*
+%{_mandir}/man1/nbdkit-scan-filter.1*
 %{_mandir}/man1/nbdkit-stats-filter.1*
 %{_mandir}/man1/nbdkit-swab-filter.1*
 %{_mandir}/man1/nbdkit-tls-fallback-filter.1*
@@ -1214,6 +1195,12 @@ export LIBGUESTFS_TRACE=1
 %{_libdir}/pkgconfig/nbdkit.pc
 
 
+%files srpm-macros
+%license LICENSE
+%{_rpmconfigdir}/fileattrs/nbdkit.attr
+%{_rpmconfigdir}/nbdkit-find-provides
+
+
 %files bash-completion
 %license LICENSE
 %dir %{_datadir}/bash-completion/completions
@@ -1221,6 +1208,37 @@ export LIBGUESTFS_TRACE=1
 
 
 %changelog
+* Tue Jul 19 2022 Richard W.M. Jones <rjones@redhat.com> - 1.30.8-1
+- Rebase to new stable branch version 1.30.8
+  resolves: rhbz#2059289
+- Add automatic provides generator and subpackage nbdkit-srpm-macros
+  resolves: rhbz#2059291
+- New filters: blocksize-policy, protect, retry-request
+- Fix license of bash-completion subpackage
+- vddk: Fix use of uninitialized memory when computing block size
+  resolves: rhbz#2066655
+- Skip vsock tests unless the vsock_loopback module is loaded
+  resolves: rhbz#2069558
+- Add support for ssh create remote file.
+- Suppress excess messages from nbdkit-nbd-plugin
+  resolves: rhbz#2083498
+- Suppress incorrect VDDK error when converting guests from vCenter
+  resolves: rhbz#2083617
+- Backport new readahead filter from 1.32.
+- Backport new LUKS filter from 1.32.
+- Backport new scan filter from 1.32.
+- Add new Python binding for nbdkit_parse_size from 1.32
+- Add new rate filter burstiness setting from 1.32
+- vddk: Suppress new VDDK "phone home" messages
+  resolves: rhbz#2104720
+- vddk: Clearer error message when thumbprint is wrong
+  resolves: rhbz#1905772
+- Fix memory allocator=malloc,mlock=true
+  resolves: rhbz#2044432
+- Fix multiple Coverity problems
+- Fix bounds error in nbdkit-checkwrite-filter
+  resolves: rhbz#2108545
+
 * Mon Jan 24 2022 Richard W.M. Jones <rjones@redhat.com> - 1.28.5-1
 - Rebase to new stable branch version 1.28.5
   resolves: rhbz#2011709
