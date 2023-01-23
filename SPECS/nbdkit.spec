@@ -53,7 +53,7 @@ ExclusiveArch:  x86_64
 
 Name:           nbdkit
 Version:        1.30.8
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        NBD server
 
 License:        BSD
@@ -75,7 +75,7 @@ Source2:        libguestfs.keyring
 Source3:        copy-patches.sh
 
 # Patches come from the upstream repository:
-# https://gitlab.com/nbdkit/nbdkit/-/commits/rhel-9.1/
+# https://gitlab.com/nbdkit/nbdkit/-/commits/rhel-9.2/
 
 # Patches.
 Patch0001:     0001-ssh-Allow-the-remote-file-to-be-created.patch
@@ -101,6 +101,8 @@ Patch0020:     0020-luks-Check-return-values-from-malloc-more-carefully.patch
 Patch0021:     0021-luks-Avoid-potential-overflow-when-computing-key-mat.patch
 Patch0022:     0022-luks-Avoid-memory-leak-on-error-path.patch
 Patch0023:     0023-tests-Hoist-some-EXTRA_DIST-out-of-automake-conditio.patch
+Patch0024:     0024-vddk-Add-support-for-VDDK-8.0.0.patch
+Patch0025:     0025-vddk-Document-that-8.0.0-has-now-been-tested.patch
 
 # For automatic RPM Provides generation.
 # See: https://rpm-software-management.github.io/rpm/manual/dependency_generators.html
@@ -1208,6 +1210,10 @@ export LIBGUESTFS_TRACE=1
 
 
 %changelog
+* Tue Nov 29 2022 Richard W.M. Jones <rjones@redhat.com> - 1.30.8-2
+- Add support for VDDK 8.0.0
+  resolves: rhbz#2143889
+
 * Tue Jul 19 2022 Richard W.M. Jones <rjones@redhat.com> - 1.30.8-1
 - Rebase to new stable branch version 1.30.8
   resolves: rhbz#2059289
