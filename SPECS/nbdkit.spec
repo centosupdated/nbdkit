@@ -46,14 +46,14 @@ ExclusiveArch:  x86_64
 %global verify_tarball_signature 1
 
 # If there are patches which touch autotools files, set this to 1.
-%global patches_touch_autotools 1
+%global patches_touch_autotools %{nil}
 
 # The source directory.
-%global source_directory 1.30-stable
+%global source_directory 1.32-stable
 
 Name:           nbdkit
-Version:        1.30.8
-Release:        2%{?dist}
+Version:        1.32.5
+Release:        4%{?dist}
 Summary:        NBD server
 
 License:        BSD
@@ -78,31 +78,10 @@ Source3:        copy-patches.sh
 # https://gitlab.com/nbdkit/nbdkit/-/commits/rhel-9.2/
 
 # Patches.
-Patch0001:     0001-ssh-Allow-the-remote-file-to-be-created.patch
-Patch0002:     0002-readahead-Rewrite-this-filter-so-it-prefetches-using.patch
-Patch0003:     0003-readahead-Fix-test.patch
-Patch0004:     0004-New-filter-luks.patch
-Patch0005:     0005-luks-Disable-filter-with-old-GnuTLS-in-Debian-10.patch
-Patch0006:     0006-luks-Various-fixes-for-Clang.patch
-Patch0007:     0007-luks-Link-with-libcompat-on-Windows.patch
-Patch0008:     0008-luks-Refactor-the-filter.patch
-Patch0009:     0009-tests-luks-Reduce-time-taken-to-run-these-tests.patch
-Patch0010:     0010-Add-nbdkit.parse_size-Python-function.patch
-Patch0011:     0011-cache-Fix-cross-reference-nbdkit-readahead-filter.patch
-Patch0012:     0012-curl-Don-t-document-curl-plugin-readahead-filter.patch
-Patch0013:     0013-New-filter-scan.patch
-Patch0014:     0014-scan-Remove-condition-variable.patch
-Patch0015:     0015-scan-Small-typographical-fix-in-manual.patch
-Patch0016:     0016-ssh-Don-t-reference-readahead-or-scan-filters-from-t.patch
-Patch0017:     0017-scan-Fix-bound-so-we-don-t-try-to-prefetch-beyond-en.patch
-Patch0018:     0018-tests-Add-a-regression-test-for-LUKS-zeroing-crash.patch
-Patch0019:     0019-rate-Allow-burstiness-to-be-controlled.patch
-Patch0020:     0020-luks-Check-return-values-from-malloc-more-carefully.patch
-Patch0021:     0021-luks-Avoid-potential-overflow-when-computing-key-mat.patch
-Patch0022:     0022-luks-Avoid-memory-leak-on-error-path.patch
-Patch0023:     0023-tests-Hoist-some-EXTRA_DIST-out-of-automake-conditio.patch
-Patch0024:     0024-vddk-Add-support-for-VDDK-8.0.0.patch
-Patch0025:     0025-vddk-Document-that-8.0.0-has-now-been-tested.patch
+Patch0001:     0001-ssh-Remove-left-over-comment.patch
+Patch0002:     0002-ssh-Improve-the-error-message-when-all-authenticatio.patch
+Patch0003:     0003-luks-Avoid-crash-when-image-does-not-contain-a-LUKS-.patch
+Patch0004:     0004-curl-Enable-multi-conn-for-read-only-connections.patch
 
 # For automatic RPM Provides generation.
 # See: https://rpm-software-management.github.io/rpm/manual/dependency_generators.html
@@ -177,7 +156,6 @@ BuildRequires:  %{_bindir}/socat
 %endif
 BuildRequires:  %{_sbindir}/ss
 BuildRequires:  %{_bindir}/stat
-BuildRequires:  %{_bindir}/ssh-keygen
 
 # This package has RPM rules that create the automatic Provides: for
 # nbdkit plugins and filters.  This means nbdkit build depends on
@@ -604,8 +582,6 @@ nbdkit-retry-request-filter Retry single requests on error.
 
 nbdkit-scan-filter         Prefetch data ahead of sequential reads.
 
-nbdkit-stats-filter        Display statistics about operations.
-
 nbdkit-swab-filter         Filter for swapping byte order.
 
 nbdkit-tls-fallback-filter TLS protection filter.
@@ -632,6 +608,15 @@ Requires:       %{name}-server%{?_isa} = %{version}-%{release}
 
 %description gzip-filter
 This package is a gzip filter for %{name}.
+
+
+%package stats-filter
+Summary:        Statistics filter for %{name}
+License:        BSD
+Requires:       %{name}-server%{?_isa} = %{version}-%{release}
+
+%description stats-filter
+Display statistics about operations.
 
 
 %package tar-filter
@@ -826,7 +811,7 @@ export LIBGUESTFS_TRACE=1
 
 
 %files server
-%doc README
+%doc README.md
 %license LICENSE
 %{_sbindir}/nbdkit
 %dir %{_libdir}/%{name}
@@ -846,7 +831,7 @@ export LIBGUESTFS_TRACE=1
 
 
 %files basic-plugins
-%doc README
+%doc README.md
 %license LICENSE
 %{_libdir}/%{name}/plugins/nbdkit-data-plugin.so
 %{_libdir}/%{name}/plugins/nbdkit-eval-plugin.so
@@ -881,7 +866,7 @@ export LIBGUESTFS_TRACE=1
 
 
 %files example-plugins
-%doc README
+%doc README.md
 %license LICENSE
 %{_libdir}/%{name}/plugins/nbdkit-example*-plugin.so
 %if !0%{?rhel}
@@ -892,7 +877,7 @@ export LIBGUESTFS_TRACE=1
 
 %if !0%{?rhel}
 %files cc-plugin
-%doc README
+%doc README.md
 %license LICENSE
 %{_libdir}/%{name}/plugins/nbdkit-cc-plugin.so
 %{_mandir}/man3/nbdkit-cc-plugin.3*
@@ -901,7 +886,7 @@ export LIBGUESTFS_TRACE=1
 
 %if !0%{?rhel}
 %files cdi-plugin
-%doc README
+%doc README.md
 %license LICENSE
 %{_libdir}/%{name}/plugins/nbdkit-cdi-plugin.so
 %{_mandir}/man1/nbdkit-cdi-plugin.1*
@@ -909,7 +894,7 @@ export LIBGUESTFS_TRACE=1
 
 
 %files curl-plugin
-%doc README
+%doc README.md
 %license LICENSE
 %{_libdir}/%{name}/plugins/nbdkit-curl-plugin.so
 %{_mandir}/man1/nbdkit-curl-plugin.1*
@@ -917,7 +902,7 @@ export LIBGUESTFS_TRACE=1
 
 %if !0%{?rhel} && 0%{?have_libguestfs}
 %files guestfs-plugin
-%doc README
+%doc README.md
 %license LICENSE
 %{_libdir}/%{name}/plugins/nbdkit-guestfs-plugin.so
 %{_mandir}/man1/nbdkit-guestfs-plugin.1*
@@ -926,7 +911,7 @@ export LIBGUESTFS_TRACE=1
 
 %if !0%{?rhel}
 %files iso-plugin
-%doc README
+%doc README.md
 %license LICENSE
 %{_libdir}/%{name}/plugins/nbdkit-iso-plugin.so
 %{_mandir}/man1/nbdkit-iso-plugin.1*
@@ -935,7 +920,7 @@ export LIBGUESTFS_TRACE=1
 
 %if !0%{?rhel}
 %files libvirt-plugin
-%doc README
+%doc README.md
 %license LICENSE
 %{_libdir}/%{name}/plugins/nbdkit-libvirt-plugin.so
 %{_mandir}/man1/nbdkit-libvirt-plugin.1*
@@ -943,7 +928,7 @@ export LIBGUESTFS_TRACE=1
 
 
 %files linuxdisk-plugin
-%doc README
+%doc README.md
 %license LICENSE
 %{_libdir}/%{name}/plugins/nbdkit-linuxdisk-plugin.so
 %{_mandir}/man1/nbdkit-linuxdisk-plugin.1*
@@ -951,7 +936,7 @@ export LIBGUESTFS_TRACE=1
 
 %if !0%{?rhel}
 %files lua-plugin
-%doc README
+%doc README.md
 %license LICENSE
 %{_libdir}/%{name}/plugins/nbdkit-lua-plugin.so
 %{_mandir}/man3/nbdkit-lua-plugin.3*
@@ -959,7 +944,7 @@ export LIBGUESTFS_TRACE=1
 
 
 %files nbd-plugin
-%doc README
+%doc README.md
 %license LICENSE
 %{_libdir}/%{name}/plugins/nbdkit-nbd-plugin.so
 %{_mandir}/man1/nbdkit-nbd-plugin.1*
@@ -967,7 +952,7 @@ export LIBGUESTFS_TRACE=1
 
 %if !0%{?rhel} && 0%{?have_ocaml}
 %files ocaml-plugin
-%doc README
+%doc README.md
 %license LICENSE
 %{_libdir}/libnbdkitocaml.so.*
 
@@ -981,7 +966,7 @@ export LIBGUESTFS_TRACE=1
 
 %if !0%{?rhel}
 %files perl-plugin
-%doc README
+%doc README.md
 %license LICENSE
 %{_libdir}/%{name}/plugins/nbdkit-perl-plugin.so
 %{_mandir}/man3/nbdkit-perl-plugin.3*
@@ -989,7 +974,7 @@ export LIBGUESTFS_TRACE=1
 
 
 %files python-plugin
-%doc README
+%doc README.md
 %license LICENSE
 %{_libdir}/%{name}/plugins/nbdkit-python-plugin.so
 %{_mandir}/man3/nbdkit-python-plugin.3*
@@ -997,7 +982,7 @@ export LIBGUESTFS_TRACE=1
 
 %if !0%{?rhel}
 %files ruby-plugin
-%doc README
+%doc README.md
 %license LICENSE
 %{_libdir}/%{name}/plugins/nbdkit-ruby-plugin.so
 %{_mandir}/man3/nbdkit-ruby-plugin.3*
@@ -1006,7 +991,7 @@ export LIBGUESTFS_TRACE=1
 
 %if !0%{?rhel}
 %files S3-plugin
-%doc README
+%doc README.md
 %license LICENSE
 %{_libdir}/%{name}/plugins/nbdkit-S3-plugin
 %{_mandir}/man1/nbdkit-S3-plugin.1*
@@ -1014,7 +999,7 @@ export LIBGUESTFS_TRACE=1
 
 
 %files ssh-plugin
-%doc README
+%doc README.md
 %license LICENSE
 %{_libdir}/%{name}/plugins/nbdkit-ssh-plugin.so
 %{_mandir}/man1/nbdkit-ssh-plugin.1*
@@ -1022,7 +1007,7 @@ export LIBGUESTFS_TRACE=1
 
 %if !0%{?rhel}
 %files tcl-plugin
-%doc README
+%doc README.md
 %license LICENSE
 %{_libdir}/%{name}/plugins/nbdkit-tcl-plugin.so
 %{_mandir}/man3/nbdkit-tcl-plugin.3*
@@ -1030,7 +1015,7 @@ export LIBGUESTFS_TRACE=1
 
 
 %files tmpdisk-plugin
-%doc README
+%doc README.md
 %license LICENSE
 %{_libdir}/%{name}/plugins/nbdkit-tmpdisk-plugin.so
 %{_mandir}/man1/nbdkit-tmpdisk-plugin.1*
@@ -1038,7 +1023,7 @@ export LIBGUESTFS_TRACE=1
 
 %if !0%{?rhel}
 %files torrent-plugin
-%doc README
+%doc README.md
 %license LICENSE
 %{_libdir}/%{name}/plugins/nbdkit-torrent-plugin.so
 %{_mandir}/man1/nbdkit-torrent-plugin.1*
@@ -1047,7 +1032,7 @@ export LIBGUESTFS_TRACE=1
 
 %ifarch x86_64
 %files vddk-plugin
-%doc README plugins/vddk/README.VDDK
+%doc README.md plugins/vddk/README.VDDK
 %license LICENSE
 %{_libdir}/%{name}/plugins/nbdkit-vddk-plugin.so
 %{_mandir}/man1/nbdkit-vddk-plugin.1*
@@ -1055,7 +1040,7 @@ export LIBGUESTFS_TRACE=1
 
 
 %files basic-filters
-%doc README
+%doc README.md
 %license LICENSE
 %{_libdir}/%{name}/filters/nbdkit-blocksize-filter.so
 %{_libdir}/%{name}/filters/nbdkit-blocksize-policy-filter.so
@@ -1090,7 +1075,6 @@ export LIBGUESTFS_TRACE=1
 %{_libdir}/%{name}/filters/nbdkit-retry-filter.so
 %{_libdir}/%{name}/filters/nbdkit-retry-request-filter.so
 %{_libdir}/%{name}/filters/nbdkit-scan-filter.so
-%{_libdir}/%{name}/filters/nbdkit-stats-filter.so
 %{_libdir}/%{name}/filters/nbdkit-swab-filter.so
 %{_libdir}/%{name}/filters/nbdkit-tls-fallback-filter.so
 %{_libdir}/%{name}/filters/nbdkit-truncate-filter.so
@@ -1127,7 +1111,6 @@ export LIBGUESTFS_TRACE=1
 %{_mandir}/man1/nbdkit-retry-filter.1*
 %{_mandir}/man1/nbdkit-retry-request-filter.1*
 %{_mandir}/man1/nbdkit-scan-filter.1*
-%{_mandir}/man1/nbdkit-stats-filter.1*
 %{_mandir}/man1/nbdkit-swab-filter.1*
 %{_mandir}/man1/nbdkit-tls-fallback-filter.1*
 %{_mandir}/man1/nbdkit-truncate-filter.1*
@@ -1135,7 +1118,7 @@ export LIBGUESTFS_TRACE=1
 
 %if !0%{?rhel}
 %files ext2-filter
-%doc README
+%doc README.md
 %license LICENSE
 %{_libdir}/%{name}/filters/nbdkit-ext2-filter.so
 %{_mandir}/man1/nbdkit-ext2-filter.1*
@@ -1143,28 +1126,35 @@ export LIBGUESTFS_TRACE=1
 
 
 %files gzip-filter
-%doc README
+%doc README.md
 %license LICENSE
 %{_libdir}/%{name}/filters/nbdkit-gzip-filter.so
 %{_mandir}/man1/nbdkit-gzip-filter.1*
 
 
+%files stats-filter
+%doc README.md
+%license LICENSE
+%{_libdir}/%{name}/filters/nbdkit-stats-filter.so
+%{_mandir}/man1/nbdkit-stats-filter.1*
+
+
 %files tar-filter
-%doc README
+%doc README.md
 %license LICENSE
 %{_libdir}/%{name}/filters/nbdkit-tar-filter.so
 %{_mandir}/man1/nbdkit-tar-filter.1*
 
 
 %files xz-filter
-%doc README
+%doc README.md
 %license LICENSE
 %{_libdir}/%{name}/filters/nbdkit-xz-filter.so
 %{_mandir}/man1/nbdkit-xz-filter.1*
 
 
 %files devel
-%doc BENCHMARKING OTHER_PLUGINS README SECURITY TODO
+%doc BENCHMARKING OTHER_PLUGINS README.md SECURITY TODO
 %license LICENSE
 # Include the source of the example plugins in the documentation.
 %doc plugins/example*/*.c
@@ -1210,6 +1200,17 @@ export LIBGUESTFS_TRACE=1
 
 
 %changelog
+* Fri Feb 03 2023 Richard W.M. Jones <rjones@redhat.com> - 1.32.5-4
+- Rebase to new stable branch version 1.32.5
+  resolves: rhbz#2135765
+- Move stats filter to new subpackage.
+- Improve error message when PasswordAuthentication is set to 'no'
+  resolves: rhbz#2158300
+- luks: Avoid crash when image does not contain a LUKS header
+  resolves: rhbz#2159581
+- curl: Enable multi-conn for read-only connections
+  resolves: rhbz#2166686
+
 * Tue Nov 29 2022 Richard W.M. Jones <rjones@redhat.com> - 1.30.8-2
 - Add support for VDDK 8.0.0
   resolves: rhbz#2143889
